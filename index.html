@@ -3029,7 +3029,12 @@ addEventListener('hashchange',function(){var w=$('ntc');w&&w.classList.remove('o
 /* ===== توحيد الأزرار والمقاسات (ديسمبر 2026) ===== */
 #home .hx .cta{background:#c9b083!important;color:#16140f!important;min-height:48px;padding:10px 22px!important;font-size:16px!important}
 #home .hx h1 em{color:#d8c096!important}
-#hmb{top:calc(var(--hy,46px))!important}
+#hmb{top:calc(var(--hy,46px))!important;right:16px!important;width:38px!important;height:38px!important;border-radius:10px!important;background:#171b20!important;border:1px solid rgba(243,238,232,.3)!important;box-shadow:none!important}
+#hmb::after{content:"";position:absolute;inset:-5px}
+#hmb svg{width:20px!important;height:20px!important;stroke:#f3eee8!important}
+#home .hxnav{min-height:60px;box-sizing:border-box;padding-right:64px!important}
+@media(max-width:399px){#home .hxnav{gap:8px;padding-left:12px!important}#home .hxnav .pl{padding-inline:10px}}
+@media(max-width:349px){.hxb>span{font-size:13px}}
 #home>[role=note]{text-align:center!important;padding:6px 12px!important;font-size:13px!important}
 html[data-theme=light] #home>[role=note]{color:#7d540b!important}
 html[data-cloud] #home>[role=note] .dl,html[data-cloud] #demoNote{display:none!important}
@@ -3095,7 +3100,8 @@ html[data-theme=light] #acct .vl.st-wait{color:#7d540b!important}html[data-theme
  if(window.SAIF_CLOUD&&SAIF_CLOUD.on)document.documentElement.dataset.cloud='1';
  /* زر القائمة: بمحاذاة الشريط العلوي، ثم يثبت أعلى الشاشة عند النزول */
  var hb=document.getElementById('hmb'),nv=document.querySelector('#home .hxnav');if(!hb||!nv)return;
- function place(){var r=nv.getBoundingClientRect();if(!r.height)return;hb.style.setProperty('--hy',Math.max(8,Math.round(r.top+r.height/2-22))+'px')}
+ /* المكان من التخطيط نفسه، لأن الشريط يتحرك عند ظهور الصفحة */
+ function place(){var h=nv.offsetHeight,p=nv.offsetParent;if(!h||!p)return;hb.style.setProperty('--hy',Math.max(8,Math.round(p.getBoundingClientRect().top+p.clientTop+nv.offsetTop+h/2-19))+'px')}
  /* Escape يغلق النوافذ */
  addEventListener('keydown',function(e){if(e.key!=='Escape')return;var L=document.getElementById('lg'),S=document.getElementById('sn'),E=document.getElementById('emg');
   if(S&&S.classList.contains('on'))S.classList.remove('on');else if(E&&E.classList.contains('on'))E.classList.remove('on');else if(L&&L.classList.contains('on')&&typeof closeLogin==='function')closeLogin()});
