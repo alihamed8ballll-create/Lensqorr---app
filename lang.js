@@ -143,9 +143,6 @@ var K='saif_lang',D={},RAW=`
 المظهر = Appearance
 داكن = Dark
 فاتح = Light
-أصوات الأزرار = Button sounds
-مفعّلة = On
-مكتومة = Off
 الرجوع للصفحة الرئيسية = Back to home page
 التعاميم = Circulars
 رمز التحقق = Verification code

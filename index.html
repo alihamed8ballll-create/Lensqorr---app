@@ -3347,30 +3347,22 @@ body,button,input,select,textarea{font-family:'IBM Plex Sans Arabic',Tahoma,sans
 <script>
 /* ===== أصوات الأزرار: نغمات قصيرة مولّدة داخل المتصفح، بلا ملفات صوت ===== */
 (function(){
-var AC=window.AudioContext||window.webkitAudioContext,ac=null,K='saif_snd',last=0;
-var on=function(){try{return localStorage.getItem(K)!=='0'}catch(e){return true}};
+var AC=window.AudioContext||window.webkitAudioContext,ac=null,last=0;
 /* [التردد، البداية، المدة، قوة الصوت] */
 var S={tap:[[620,0,.05,.26]],ok:[[660,0,.09,.24],[990,.08,.14,.24]],back:[[420,0,.07,.26]],no:[[300,0,.1,.26],[220,.09,.14,.26]]};
 function tone(k){S[k].forEach(function(n){var t=ac.currentTime+n[1]+.02,o=ac.createOscillator(),g=ac.createGain();o.type='sine';o.frequency.value=n[0];g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(n[3],t+.006);g.gain.exponentialRampToValueAtTime(.0001,t+n[2]);o.connect(g);g.connect(ac.destination);o.start(t);o.stop(t+n[2]+.02)})}
 /* يُجهَّز مخرج الصوت عند لمس الشاشة حتى لا تضيع بداية أول نغمة */
-function wake(){if(!AC||!on())return;try{ac=ac||new AC();if(ac.state!=='running')ac.resume().catch(function(){})}catch(e){}}
+function wake(){if(!AC)return;try{ac=ac||new AC();if(ac.state!=='running')ac.resume().catch(function(){})}catch(e){}}
 function bind(d){d.addEventListener('pointerdown',wake,true);d.addEventListener('touchend',wake,true);d.addEventListener('click',click,true)}
-function play(k){if(!AC||!on())return;try{ac=ac||new AC();if(ac.state==='running')tone(k);else ac.resume().then(function(){tone(k)}).catch(function(){})}catch(e){}}
+function play(k){if(!AC)return;try{ac=ac||new AC();if(ac.state==='running')tone(k);else ac.resume().then(function(){tone(k)}).catch(function(){})}catch(e){}}
 var NO='.ab.no,.lo,[data-out],[data-lo],#aclo',OK='.ab.ok,#dcok,#snok,#lgok,#ntcp,[type=submit],[data-pbc]',BACK='.x,.nx,.drx,[data-x],#lgno';
 function click(e){var t=e.target&&e.target.closest?e.target.closest('button,a[href],[role=button],summary,label,select,input[type=checkbox],input[type=radio],input[type=file],input[type=submit],.chip'):null;
  if(!t&&e.target&&e.target.nodeType===1&&e.target.ownerDocument.defaultView.getComputedStyle(e.target).cursor==='pointer')t=e.target;
- if(!t||t.disabled||t.closest('.sndt'))return;var n=performance.now();if(n-last<60)return;last=n;
+ if(!t||t.disabled)return;var n=performance.now();if(n-last<60)return;last=n;
  play(t.matches(NO)?'no':t.matches(OK)?'ok':t.matches(BACK)?'back':'tap')}
 bind(document);
 /* النماذج تفتح داخل iframe، فيُربط الصوت بكل نموذج عند تحميله */
 document.addEventListener('load',function(e){var f=e.target;if(!f||f.tagName!=='IFRAME')return;try{var d=f.contentDocument;if(d&&!d.__snd){d.__snd=1;bind(d)}}catch(x){}},true);
-/* مفتاح التشغيل والكتم في القائمة الرئيسية ولوحة المشرف */
-var lab=function(){return 'أصوات الأزرار: '+(on()?'مفعّلة':'مكتومة')};
-function add(d){if(!d||d.querySelector('.sndt'))return;var f=d.querySelector('.drf');if(!f)return;var b=document.createElement('button');b.type='button';b.className='dri sndt';b.setAttribute('aria-pressed',on());
- b.innerHTML='<svg viewBox="0 0 24 24"><path d="M4 9.5v5h3.5L12 18V6L7.500 9.500H4zM15.500 9a4.200 4.200 0 0 1 0 6M18 6.500a8 8 0 0 1 0 11"/></svg><span></span>';b.lastChild.textContent=lab();
- b.addEventListener('click',function(){try{localStorage.setItem(K,on()?'0':'1')}catch(e){}document.querySelectorAll('.sndt').forEach(function(z){z.lastChild.textContent=lab();z.setAttribute('aria-pressed',on())});play('ok')});f.insertBefore(b,f.firstChild)}
-document.querySelectorAll('.drf').forEach(function(f){add(f.parentNode)});
-new MutationObserver(function(){document.querySelectorAll('.drf').forEach(function(f){add(f.parentNode)})}).observe(document.body,{childList:true,subtree:true});
 })();
 </script>
 <style>
