@@ -222,8 +222,11 @@ window.SAIF_FIREBASE = {
   apiKey: "AIzaSyDmScpt6UjcVZqwHLNRG3OKrHgIqaD1Sn8",
   authDomain: "saif-services.firebaseapp.com",
   projectId: "saif-services",
-  appId: "1:753166390029:web:f46b18c0d72a4aee8bd644"
+  appId: "1:753166390029:web:f46b18c0d72a4aee8bd644",
+  messagingSenderId: "753166390029"
 };
+/* رابط خادم الإشعارات وكلمات المرور (Apps Script، ملفه في server/Code.gs). إذا تُرك فارغاً تختفي الميزتان ويعمل التطبيق كالمعتاد. */
+window.SAIF_SERVER_URL = "";
 /* ===== مسار التحويل بعد اعتماد المشرف =====
    ينطبق على كل الطلبات ما عدا: خروج مركبة، استلام وتسليم، تقرير حدث، أعطال المركبات.
    الموظف يرفع ← المشرف يعتمد فيُحوَّل تلقائياً للمنسق ← المنسق يقبل ويدرج في الشيت ويرسل نموذج Excel ← المشرف نفسه يعتمد نهائياً.
@@ -251,7 +254,7 @@ const year=()=>new Date().getFullYear();
 C.localRef=k=>{const d=new Date(),p=n=>String(n).padStart(2,'0');return (PFX[k]||'RQ')+'-'+d.getFullYear()+p(d.getMonth()+1)+p(d.getDate())+'-'+Date.now().toString(36).slice(-4).toUpperCase()};
 if(!ON){C.nextRef=async k=>C.localRef(k);return}
 
-let A,F,auth,db,unsubs=[];
+let A,F,auth,db,ap,unsubs=[];
 /* مهلة لكل خطوة حتى لا يبقى المستخدم على «جارٍ التحقق» بلا نتيجة */
 const lim=(p,ms,code)=>{let t;return Promise.race([p,new Promise((_,j)=>{t=setTimeout(()=>j({code}),ms)})]).finally(()=>clearTimeout(t))};
 /* بعض المتصفحات لا يرد فيها تخزين IndexedDB عند فتح التطبيق كملف، فيتعطل Firebase. نفحصه أولاً ونتجاوزه إن لم يستجب */
@@ -261,7 +264,7 @@ C.ready=(async()=>{
   const [app,au,fs]=await lim(Promise.all([import(BASE+'firebase-app.js'),import(BASE+'firebase-auth.js'),import(BASE+'firebase-firestore.js')]),25000,'t-lib');
   A=au;
   /* بيانات النماذج تأتي من نوافذ داخلية (iframe) وترفضها Firestore كما هي، فتُنسخ ككائنات عادية قبل الحفظ */
-  const cl=o=>JSON.parse(JSON.stringify(o));F=Object.assign({},fs,{setDoc:(r,d)=>lim(fs.setDoc(r,cl(d)),45000,'t-save'),updateDoc:(r,d)=>lim(fs.updateDoc(r,cl(d)),45000,'t-save')});const ap=app.initializeApp(CFG);auth=au.initializeAuth(ap,{persistence:[au.browserLocalPersistence,au.inMemoryPersistence]});db=fs.getFirestore(ap);
+  const cl=o=>JSON.parse(JSON.stringify(o));F=Object.assign({},fs,{setDoc:(r,d)=>lim(fs.setDoc(r,cl(d)),45000,'t-save'),updateDoc:(r,d)=>lim(fs.updateDoc(r,cl(d)),45000,'t-save')});ap=app.initializeApp(CFG);auth=au.initializeAuth(ap,{persistence:[au.browserLocalPersistence,au.inMemoryPersistence]});db=fs.getFirestore(ap);
   await lim(new Promise(res=>{const u=au.onAuthStateChanged(auth,async user=>{u();if(user){try{await loadProf(user)}catch(e){}}res()})}),20000,'t-start');
   return true})();
 C.ready.catch(e=>{console.error(e);C.err='تعذر الاتصال بـ Firebase: '+(e&&e.message||e)});
@@ -274,7 +277,7 @@ async function loadProf(user){
   if(!s.exists()&&z){await F.setDoc(F.doc(db,'users',user.uid),{u:z[0],n:z[1],role:z[2],title:z[3],approved:true,at:Date.now()});s=await F.getDoc(F.doc(db,'users',user.uid))}
   if(!s.exists())throw Object.assign(new Error('noprof'),{code:'noprof'});
   const p=s.data();C.user=user;
-  C.prof={uid:user.uid,u:p.u||user.email.replace(DOMAIN,''),n:p.n,role:p.role,title:p.title||'',site:p.site||'',sup:p.sup||'',supName:p.supName||'',id4:p.id4||'',job:p.job||'',approved:p.approved===true};
+  C.prof={uid:user.uid,u:p.u||user.email.replace(DOMAIN,''),n:p.n,role:p.role,title:p.title||'',site:p.site||'',sup:p.sup||'',supName:p.supName||'',id4:p.id4||'',job:p.job||'',approved:p.approved===true,mustPw:p.mustPw===true};
   return C.prof}
 
 const MSG={'t-save':'لم يرد Firebase. تأكد من الإنترنت ثم اضغط «إعادة المحاولة»، ولن يتكرر الطلب (6)','unavailable':'لا يوجد اتصال بالإنترنت (7)','invalid-argument':'بيانات الطلب غير مقبولة (8)','resource-exhausted':'انتهى الحد المجاني لليوم، حاول غداً (9)','t-lib':'تعذر تحميل Firebase. تأكد من الإنترنت ثم أعد فتح التطبيق (1)','t-start':'تعذر بدء الاتصال بـ Firebase. أعد فتح التطبيق (2)','t-login':'لم يرد خادم الدخول. حاول مرة أخرى (3)','t-prof':'تم التحقق من كلمة المرور، لكن قاعدة البيانات لم ترد (4)','permission-denied':'تم التحقق من كلمة المرور، لكن صلاحيات قاعدة البيانات رفضت الطلب (5)','auth/invalid-credential':'اسم المستخدم أو كلمة المرور غير صحيحة','auth/wrong-password':'اسم المستخدم أو كلمة المرور غير صحيحة','auth/user-not-found':'اسم المستخدم أو كلمة المرور غير صحيحة','auth/invalid-email':'اسم المستخدم غير صالح','auth/too-many-requests':'محاولات كثيرة، انتظر قليلاً ثم حاول','auth/network-request-failed':'لا يوجد اتصال بالإنترنت','auth/email-already-in-use':'رقم الجوال مسجّل مسبقاً، استخدم «دخول»','auth/weak-password':'كلمة المرور يجب ألا تقل عن 6 أحرف أو أرقام',noprof:'لا يوجد ملف لهذا الحساب، تواصل مع المشرف',pending:'حسابك بانتظار موافقة المشرف'};
@@ -286,7 +289,7 @@ C.login=async(u,pw)=>{await C.ready;
   let p;try{p=await lim(loadProf(r.user),20000,'t-prof')}catch(e){await A.signOut(auth);throw e}
   if(p.role!=='sup'&&!p.approved){await A.signOut(auth);C.prof=null;throw {code:'pending'}}
   listen();return p};
-C.logout=async()=>{unsubs.forEach(f=>{try{f()}catch(e){}});unsubs=[];C.reqs=[];C.mine=[];C.accs=[];C.prof=null;C.user=null;setPriv(null);try{await C.ready;await A.signOut(auth)}catch(e){}};
+C.logout=async()=>{unsubs.forEach(f=>{try{f()}catch(e){}});unsubs=[];C.reqs=[];C.mine=[];C.accs=[];C.prof=null;C.user=null;setPriv(null);window.dispatchEvent(new Event('saif:logout'));try{await C.ready;await dropPush();await A.signOut(auth)}catch(e){}};
 C.register=async o=>{await C.ready;
   const r=await A.createUserWithEmailAndPassword(auth,email(o.m),o.pw);
   try{await F.setDoc(F.doc(db,'users',r.user.uid),{u:o.m,n:o.n,role:'emp',title:'ضابط أمن',approved:false,site:o.s,sup:o.sup,supName:o.supName||'',id4:String(o.i).slice(-4),job:o.j||'',phone:o.m,at:Date.now()})}
@@ -296,7 +299,25 @@ C.register=async o=>{await C.ready;
 /* بيانات خاصة (أرقام المشرفين وأكواد اللوحات): في Firebase فقط، ولا تُقرأ إلا بعد تسجيل الدخول والموافقة */
 const setPriv=v=>{window.SAIF_PRIV=v;const S=(v&&v.sup)||{};document.querySelectorAll('[data-sp]').forEach(e=>{e.textContent=S[e.dataset.sp]||'سجّل الدخول لعرض الرقم'});document.querySelectorAll('[data-sc]').forEach(e=>{const n=S[e.dataset.sc];e.hidden=!n;if(n)e.href='tel:'+n;else e.removeAttribute('href')});window.dispatchEvent(new Event('saif:priv'))};
 async function loadPriv(){try{const s=await F.getDoc(F.doc(db,'private','app'));if(C.prof&&s.exists()){setPriv(JSON.parse(s.data().d));window.renderAcct&&window.renderAcct()}}catch(e){console.error(e)}}
-function listen(){if(unsubs.length)return;const p=C.prof;if(!p)return;loadPriv();
+/* ===== الخادم: الإشعارات وكلمات المرور ===== */
+C.srvOn=()=>!!window.SAIF_SERVER_URL;
+async function srv(a,o,tok){if(!C.srvOn())throw {code:'no-server'};
+  const t=tok||(a==='forgot'?'':await auth.currentUser.getIdToken());
+  const r=await lim(fetch(window.SAIF_SERVER_URL,{method:'POST',body:JSON.stringify(Object.assign({a,t},o))}).then(x=>x.json()),30000,'t-srv');
+  if(!r.ok)throw {code:r.code};return r}
+const tell=(a,id)=>{if(C.srvOn())srv(a,{id}).catch(e=>console.error(e))};
+const PK='saif_push';
+C.pushCan=()=>C.srvOn()&&'serviceWorker'in navigator&&'PushManager'in window&&'Notification'in window;
+C.pushOn=async()=>{await C.ready;const m=await lim(import(BASE+'firebase-messaging.js'),25000,'t-lib'),reg=await lim(navigator.serviceWorker.ready,15000,'t-sw');
+  const token=await lim(m.getToken(m.getMessaging(ap),{serviceWorkerRegistration:reg}),30000,'t-push');await srv('token',{token});try{localStorage.setItem(PK,token)}catch(e){}};
+/* عند الخروج يُفصل الجهاز حتى لا تصل إشعارات الموظف لمن بعده */
+async function dropPush(){let token='';try{token=localStorage.getItem(PK)||'';localStorage.removeItem(PK)}catch(e){}if(!token||!auth.currentUser)return;try{const t=await auth.currentUser.getIdToken();srv('untoken',{token},t).catch(()=>{})}catch(e){}}
+C.forgot=u=>srv('forgot',{u:String(u||'').trim().toLowerCase().replace(/\s+/g,'')});
+C.resets=async()=>(await srv('resets')).list;
+C.reset=async uid=>(await srv('reset',{uid})).pw;
+C.resetNo=uid=>srv('resetno',{uid});
+C.setPw=async pw=>{await lim(A.updatePassword(auth.currentUser,pw),20000,'t-login');await srv('pwdone',{},await auth.currentUser.getIdToken(true));if(C.prof)C.prof.mustPw=false};
+function listen(){if(unsubs.length)return;const p=C.prof;if(!p)return;loadPriv();setTimeout(()=>window.dispatchEvent(new Event('saif:login')),0);
   if(p.role==='sup'||p.role==='pay'||p.role==='adm'){
     let OPEN=[],RECENT=[];const mergeR=()=>{const m=new Map();RECENT.concat(OPEN).forEach(r=>m.set(r.id,r));C.reqs=[...m.values()].sort((a,b)=>(b.ts||0)-(a.ts||0));window.demoPoll&&window.demoPoll()};
     unsubs.push(F.onSnapshot(F.query(F.collection(db,'requests'),F.where('open','==',true)),s=>{OPEN=s.docs.map(d=>Object.assign({id:d.id},d.data()));mergeR()},e=>console.error(e)));
@@ -321,6 +342,7 @@ C.pub=async(suf,o)=>{await C.ready;const p=C.prof;if(!p)throw new Error('غير 
     if(o.x)d.x=o.x;
     await F.setDoc(F.doc(db,'requests',o.id),d);
     const pg=o.pages||[];for(let i=0;i<pg.length;i++){const u=await shrink(pg[i]);if(u)await F.setDoc(F.doc(db,'requests',o.id,'pages',String(i)),{u,i})}
+    if(o.k!=='handover'&&o.k!=='visit')tell('new',o.id);
     return o.ref}
   if(suf==='-d'){
     const r=C.reqs.find(z=>z.id===o.id)||{};
@@ -328,6 +350,7 @@ C.pub=async(suf,o)=>{await C.ready;const p=C.prof;if(!p)throw new Error('غير 
     await F.updateDoc(F.doc(db,'requests',o.id),upd);
     if(o.s==='ok'||o.s==='no'||o.s==='sn')await F.setDoc(F.doc(db,'verify',o.id),{ref:r.ref||'',t:r.t||'',name:r.name||'',site:r.site||'',ts:r.ts||0,st:o.s,by:upd.by,at:upd.at});
     else{try{await F.deleteDoc(F.doc(db,'verify',o.id))}catch(e){}}
+    if(['fw','xs','ok','no','sn'].includes(o.s))tell('dec',o.id);
     return 1}};
 
 C.poll=async suf=>{
@@ -634,6 +657,7 @@ window.__introSeek=function(t,exAt){seek=true;cancelAnimationFrame(raf);if(exAt!
     <div class="fld fp"><input id="lgp" type="password" autocomplete="current-password" dir="ltr"><button type="button" class="eye" id="lgeye" aria-label="إظهار كلمة المرور" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="2.8"/><path class="sl" d="M4 20L20 4"/></svg></button></div>
     <div class="err" id="lge" role="alert"></div>
     <button type="button" class="ok" id="lgok">دخول</button>
+    <button type="button" class="no" id="lgfg" hidden>نسيت كلمة المرور؟</button>
     <button type="button" class="reg" id="lgreg">تسجيل جديد</button>
     <button type="button" class="no" id="lgno">إلغاء</button>
     <div class="win" role="status"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="45"/><path d="M29 52l14 14 29-31"/></svg><b id="lgwn"></b></div>
@@ -1267,7 +1291,7 @@ $('sn').addEventListener('click',async e=>{
  <div class="top"><h2>لوحة المشرف</h2>
   <button class="btn2 bell" id="supbell" aria-label="الطلبات الجديدة"><svg viewBox="0 0 24 24"><path d="M6 17V11a6 6 0 0112 0v6l1.5 2h-15zM10 21h4"/></svg><i id="supb"></i></button>
   <button class="btn2" id="supvq">تحقق من سند</button><button class="btn2" id="supsht">شيت الرواتب</button><button class="btn2" id="suprep">تقرير شهري</button><button class="btn2" id="supcsv">تصدير CSV</button><button class="btn2" id="supx">إغلاق</button><div class="srch"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="supq" type="search" inputmode="search" autocomplete="off" aria-label="البحث في الطلبات بالاسم أو الرقم المرجعي أو النوع أو التاريخ" placeholder="ابحث بالاسم أو رقم الطلب…"><button type="button" id="supqx" aria-label="مسح البحث" hidden>✕</button></div></div>
- <div class="sum" id="supk"></div><div id="supadm"></div><div id="supacc"></div>
+ <div class="sum" id="supk"></div><div id="supadm"></div><div id="supacc"></div><div id="supres"></div>
  <div class="tabs" id="suptab"></div>
   <details id="flt"><summary><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M7 12h10M10 18h4"/></svg><span id="fltt">تصفية حسب النوع والتاريخ</span><svg class="cv" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary><div class="sqs" id="supc"></div>
  <div class="dr">
@@ -3278,6 +3302,64 @@ function add(d){if(!d||d.querySelector('.sndt'))return;var f=d.querySelector('.d
  b.addEventListener('click',function(){try{localStorage.setItem(K,on()?'0':'1')}catch(e){}document.querySelectorAll('.sndt').forEach(function(z){z.lastChild.textContent=lab();z.setAttribute('aria-pressed',on())});play('ok')});f.insertBefore(b,f.firstChild)}
 document.querySelectorAll('.drf').forEach(function(f){add(f.parentNode)});
 new MutationObserver(function(){document.querySelectorAll('.drf').forEach(function(f){add(f.parentNode)})}).observe(document.body,{childList:true,subtree:true});
+})();
+</script>
+<style>
+.pshb{display:flex;align-items:center;gap:12px;margin:12px 0;padding:14px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--tx)}
+.pshb p{flex:1;margin:0;font-size:14px;line-height:1.7}.pshb button,#supres .rsb,#mpw button{min-height:44px;padding:8px 16px;border:0;border-radius:10px;background:var(--tx);color:var(--bg2);font:inherit;font-weight:700}
+#supres .rsc{margin:0 0 10px;padding:14px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--tx);line-height:1.8}
+#supres .rsc small{display:block;color:var(--mu);font-size:13px}#supres .rsa{display:flex;gap:8px;margin-top:10px}#supres .rsn{min-height:44px;padding:8px 16px;border:1px solid var(--line);border-radius:10px;background:none;color:inherit;font:inherit}
+#supres .rsp{display:block;margin:8px 0;font-size:28px;font-weight:800;letter-spacing:2px;user-select:all;-webkit-user-select:all}
+#mpw{position:fixed;inset:0;z-index:180;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(0,0,0,.8)}
+#mpw form{width:100%;max-width:380px;padding:22px;border-radius:16px;background:var(--bg2);color:var(--tx)}#mpw h3{margin:0 0 6px;font-size:20px}#mpw p{margin:0 0 14px;line-height:1.7}
+#mpw label{display:block;margin:10px 0 4px;font-weight:700}#mpw input{width:100%;box-sizing:border-box;min-height:48px;padding:8px 12px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--tx);font-size:16px}
+#mpw .e{min-height:24px;margin:8px 0;color:#c9412d;font-weight:700}#mpw button{width:100%}
+</style>
+<script>
+/* ===== إشعارات الجوال + نسيان كلمة المرور (تعمل عند ضبط SAIF_SERVER_URL) ===== */
+(function(){
+var C=window.SAIF_CLOUD;if(!C||!C.on||!C.srvOn())return;
+var $=function(i){return document.getElementById(i)},T=function(m){(window.saifToast||alert)(m)};
+var esc=function(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return '&#'+c.charCodeAt(0)+';'})};
+var M=function(e){var c=e&&e.code;return c==='denied'?'ليست لديك صلاحية لهذا الإجراء':c==='gone'?'تمت معالجة هذا الطلب من قبل':'تعذر الاتصال بالخادم. حاول مرة أخرى'};
+/* --- نسيت كلمة المرور --- */
+var fg=$('lgfg'),lm=function(){fg.hidden=$('lg').dataset.mode!=='emp'};lm();new MutationObserver(lm).observe($('lg'),{attributes:true,attributeFilter:['data-mode']});
+fg.onclick=function(){var u=$('lgu').value.trim().replace(/[٠-٩]/g,function(d){return '٠١٢٣٤٥٦٧٨٩'.indexOf(d)}),e=$('lge');if(!u){e.textContent='اكتب اسم المستخدم أولاً، ثم اضغط «نسيت كلمة المرور؟»';$('lgu').focus();return}
+ fg.disabled=true;e.textContent='جارٍ الإرسال…';C.forgot(u).then(function(){e.textContent='إذا كان الحساب مسجلاً فقد وصل طلبك إلى المشرف، وسيتواصل معك ليعطيك كلمة مرور مؤقتة.'},function(x){e.textContent=M(x)}).then(function(){fg.disabled=false})};
+/* --- تغيير كلمة المرور المؤقتة --- */
+function must(){if($('mpw')||!C.prof||!C.prof.mustPw)return;var w=document.createElement('div');w.id='mpw';w.setAttribute('role','dialog');w.setAttribute('aria-modal','true');w.setAttribute('aria-labelledby','mpwt');
+ w.innerHTML='<form><h3 id="mpwt">اختر كلمة مرور جديدة</h3><p>دخلت بكلمة مرور مؤقتة. غيّرها للمتابعة.</p><label for="mp1">كلمة المرور الجديدة</label><input id="mp1" type="password" autocomplete="new-password" dir="ltr"><label for="mp2">أعد كتابتها</label><input id="mp2" type="password" autocomplete="new-password" dir="ltr"><div class="e" role="alert"></div><button type="submit">حفظ كلمة المرور</button></form>';
+ document.body.appendChild(w);$('mp1').focus();var e=w.querySelector('.e'),b=w.querySelector('button');
+ w.firstChild.onsubmit=function(ev){ev.preventDefault();var a=$('mp1').value;if(a.length<8){e.textContent='كلمة المرور 8 خانات على الأقل';return}if(a!==$('mp2').value){e.textContent='الكلمتان غير متطابقتين';return}
+  b.disabled=true;e.textContent='';C.setPw(a).then(function(){w.remove();T('تم تغيير كلمة المرور')},function(x){b.disabled=false;console.error(x);if(x&&x.code==='auth/requires-recent-login'){w.remove();$('aclo').click();T('سجّل الدخول من جديد لتغيير كلمة المرور')}else e.textContent='تعذر الحفظ. تحقق من الإنترنت وحاول مرة أخرى'})}}
+/* --- طلبات كلمة المرور عند المشرف --- */
+var isSup=function(){return !!(C.prof&&C.prof.role==='sup')},busy=false;
+function resets(){if(!isSup()||busy||$('supres').querySelector('.rsp'))return;busy=true;C.resets().then(function(L){busy=false;if(!isSup())return;
+ $('supres').innerHTML=L.length?'<h3 style="font-size:16px;margin:14px 0 8px">طلبات كلمة المرور ('+L.length+')</h3>'+L.map(function(r){return '<div class="rsc" data-u="'+esc(r.uid)+'"><b>'+esc(r.n)+'</b><small>الجوال: <span dir="ltr">'+esc(r.u)+'</span>، الموقع: '+esc(r.site||'غير محدد')+'<br>الرقم الوظيفي: '+esc(r.job||'غير مسجّل')+'، هوية تنتهي بـ '+esc(r.id4||'غير مسجّل')+'</small><div class="rsa"><button type="button" class="rsb">إعادة تعيين</button><button type="button" class="rsn">رفض</button></div></div>'}).join(''):''},function(e){busy=false;console.error(e)})}
+$('supres').addEventListener('click',function(e){var b=e.target.closest('button'),c=e.target.closest('.rsc');if(!b||!c)return;
+ if(b.classList.contains('rsd')){c.remove();resets();return}
+ var no=b.classList.contains('rsn');if(!confirm(no?'رفض طلب إعادة كلمة المرور؟':'هل اتصلت بالموظف على جواله وتأكدت من هويته؟'))return;
+ b.disabled=true;(no?C.resetNo(c.dataset.u):C.reset(c.dataset.u)).then(function(pw){if(no){c.remove();return}
+  c.innerHTML='<b>'+esc(c.querySelector('b').textContent)+'</b><small>كلمة المرور المؤقتة. أعطها للموظف بنفسك، ولن تظهر مرة أخرى.</small><span class="rsp" dir="ltr">'+esc(pw)+'</span><button type="button" class="rsb rsd">تم إبلاغ الموظف</button>'},function(x){b.disabled=false;T(M(x));if(x&&x.code==='gone')c.remove()})});
+/* --- الإشعارات --- */
+var ios=/iPhone|iPad|iPod/.test(navigator.userAgent),alone=matchMedia('(display-mode:standalone)').matches||navigator.standalone;
+function bar(){document.querySelectorAll('.pshb').forEach(function(x){x.remove()});if(!C.prof)return;var tx='',bt=false;
+ if(ios&&!alone)tx='لتصلك الإشعارات على الآيفون: اضغط زر المشاركة، ثم «إضافة إلى الشاشة الرئيسية»، وافتح التطبيق منها.';
+ else if(!C.pushCan())return;
+ else if(Notification.permission==='denied')tx='الإشعارات محظورة لهذا التطبيق. اسمح بها من إعدادات الجوال، ثم أعد فتح التطبيق.';
+ else if(localStorage.getItem('saif_push'))return;
+ else{tx='فعّل الإشعارات ليصلك التنبيه حتى والتطبيق مغلق.';bt=true}
+ var h=document.createElement('div');h.className='pshb';h.innerHTML='<p>'+tx+'</p>'+(bt?'<button type="button">تفعيل</button>':'');
+ var emp=C.prof.role==='emp',at=emp?$('mysvc'):$('supk');if(at)at.parentNode.insertBefore(h,at);
+ if(bt)h.querySelector('button').onclick=function(){var b=this;b.disabled=true;b.textContent='جارٍ التفعيل…';
+  Promise.resolve(Notification.requestPermission()).then(function(p){if(p!=='granted'){bar();return}return C.pushOn().then(function(){bar();T('تم تفعيل الإشعارات')})}).catch(function(x){console.error(x);bar();T('تعذر تفعيل الإشعارات. حاول مرة أخرى')})}}
+addEventListener('saif:login',function(){must();bar();resets();
+ if(C.pushCan()&&Notification.permission==='granted')C.pushOn().then(bar,function(e){console.error(e)})});
+addEventListener('saif:logout',function(){bar();$('supres').innerHTML='';var w=$('mpw');w&&w.remove()});
+addEventListener('hashchange',function(){if(location.hash==='#sup')resets()});
+document.addEventListener('visibilitychange',function(){if(!document.hidden)resets()});
+if('serviceWorker'in navigator)navigator.serviceWorker.addEventListener('message',function(e){var g=e.data&&e.data.go;if(g==='sup'||g==='req'){SNAV.h=g;resets()}});
+if(C.prof)dispatchEvent(new Event('saif:login'));
 })();
 </script>
 <script>if('serviceWorker'in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{})</script>
