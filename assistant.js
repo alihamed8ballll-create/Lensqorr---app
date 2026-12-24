@@ -1,6 +1,6 @@
 /* ===== مساعد سيف =====
    يفهم السؤال من كلماته، ويفحص حالة المستخدم (الدخول، الإنترنت، طلباته، الإشعارات) ثم ينفّذ الحل أو يحوّله للمشرف.
-   يعمل داخل الجهاز: لا يرسل المحادثة لأي جهة، ولا يحتاج مفتاحاً ولا اشتراكاً.
+   المسجّل دخوله يرد عليه الذكاء الاصطناعي عبر server/Code.gs. وإذا لم يكن متاحاً (زائر، لا إنترنت، لا مفتاح) يرد المساعد المحلي أدناه.
    لإضافة موضوع: سطر في KB بالشكل  {k:'كلمات البحث', a:['الجواب','Answer'], b:[أزرار]} */
 (function(){
 var $=function(i){return document.getElementById(i)},esc=function(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return '&#'+c.charCodeAt(0)+';'})};
@@ -119,12 +119,23 @@ var IC='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H11l-4 4v
 function add(o){var d=document.createElement('div');d.className='m '+(o.u?'u':'a');d.textContent=o.u||L(o.t);ms.appendChild(d);
  if(o.b&&o.b.length){var g=document.createElement('div');g.className='bs';o.b.forEach(function(b){var e=document.createElement(b.href?'a':'button');e.textContent=L(b.t);if(b.href){e.href=b.href;if(/^http/.test(b.href)){e.target='_blank';e.rel='noopener'}}else{e.type='button';e.onclick=function(){ACT[b.a](L(b.v))}}g.appendChild(e)});ms.appendChild(g)}
  return d}
-function say(t,b){var o={t:t,b:b};LOG.push(o);var d=add(o);ms.scrollTop=d.offsetTop-ms.offsetTop-70}
-function ask(q){q=String(q).trim();if(!q)return;asked.push(q);var o={u:q};LOG.push(o);add(o);var r;try{r=answer(q)}catch(e){console.error(e);r=[['صار خطأ عندي. أحوّلك للمشرف.','Something went wrong here. Please contact your supervisor.'],[B.help]]}say(r[0],r[1])}
+function say(t,b,ai){var o={t:t,b:b,ai:ai};LOG.push(o);var d=add(o);ms.scrollTop=d.offsetTop-ms.offsetTop-70}
+function ask(q){q=String(q).trim();if(!q)return;asked.push(q);var o={u:q};LOG.push(o);add(o);if(aiOn()&&!URG.test(' '+norm(q))){smart(q);return}local(q)}
+function local(q){var r;try{r=answer(q)}catch(e){console.error(e);r=[['صار خطأ عندي. أحوّلك للمشرف.','Something went wrong here. Please contact your supervisor.'],[B.help]]}say(r[0],r[1])}
+/* ---- الذكاء الاصطناعي ---- */
+var noAI=false,seq=0,URG=/ (?:ال|و|ب)?(?:اصابه|اسعاف|حريق|طارئ|انقلب|صدمني|حادث|accident|injur|ambulance|emergency)/;
+var aiOn=function(){return !noAI&&navigator.onLine&&!!ME()&&!!C().ai&&!!C().srvOn&&C().srvOn()};
+var ntc=btn('افتح التعاميم','Open circulars','ntc');
+function aiBtn(k){return k==='call911'?call('911','اتصال بـ 911','Call 911'):k==='ntc'?ntc:k==='push'?(C().pushCan&&C().pushCan()?B.push:null):k==='req'&&ME()&&ME().role!=='emp'?btn('افتح لوحتي','Open my panel','sup'):/^(leave|exit|inc|hand|veh|st)$/.test(k)&&ME()&&ME().role!=='emp'?null:B[k]||null}
+function smart(q){var id=++seq,w8=document.createElement('div');w8.className='m a wt';w8.textContent=L(['يكتب…','Typing…']);ms.appendChild(w8);ms.scrollTop=ms.scrollHeight;
+ var H=LOG.slice(-12).map(function(o){return o.u?{r:'u',t:o.u}:{r:'a',t:L(o.t)}});
+ C().ai(H,en()?'en':'ar').then(function(r){w8.remove();if(id!==seq)return;say([r.reply,r.reply],(r.buttons||[]).map(aiBtn).filter(Boolean),1)},function(e){w8.remove();if(id!==seq)return;var c=e&&e.code;console.error(c||e);if(c==='no-ai'||c==='bad-action'){noAI=true;paint()}
+  if(c==='ai-limit')say(['وصلت الحد المسموح من الأسئلة حالياً. جرّب بعد ساعات، وأقدر أحوّلك للمشرف.','You have reached the question limit for now. Try again in a few hours, or contact your supervisor.'],[B.help]);
+  else if(c==='ai-refuse')say(['ما أقدر أساعد في هذا الطلب. اسألني عن شي ثاني.','I cannot help with that. Ask me something else.'],[]);else local(q)})}
 function hello(){var m=ME();say(m?['أهلاً '+m.n+'. اكتب مشكلتك وبحلها معك.','Hello '+m.n+'. Write your problem and I will help you fix it.']:['أهلاً بك. اكتب مشكلتك وبحلها معك.','Hello. Write your problem and I will help you fix it.'],top())}
-function paint(){f.innerHTML=IC+'<span>'+L(['مساعدة','Help'])+'</span>';w.querySelector('h3').textContent=L(['مساعد سيف','SAFE assistant']);w.querySelector('small').textContent=L(['المحادثة تبقى على جوالك','This chat stays on your phone']);w.querySelector('.x').textContent=L(['إغلاق','Close']);w.querySelector('form button').textContent=L(['إرسال','Send']);inp.placeholder=L(['اكتب مشكلتك…','Write your problem…']);inp.setAttribute('aria-label',inp.placeholder);
+function paint(){f.innerHTML=IC+'<span>'+L(['مساعدة','Help'])+'</span>';w.querySelector('h3').textContent=L(['مساعد سيف','SAFE assistant']);w.querySelector('small').textContent=aiOn()?L(['يرد بالذكاء الاصطناعي وقد يخطئ. لا تكتب كلمة المرور أو رقم الهوية','AI answers can be wrong. Do not type passwords or ID numbers']):L(['المحادثة تبقى على جوالك','This chat stays on your phone']);w.querySelector('.x').textContent=L(['إغلاق','Close']);w.querySelector('form button').textContent=L(['إرسال','Send']);inp.placeholder=L(['اكتب مشكلتك…','Write your problem…']);inp.setAttribute('aria-label',inp.placeholder);
  document.querySelectorAll('.astl').forEach(function(b){b.textContent=L(['تحتاج مساعدة؟','Need help?'])});var h=document.querySelector('.asth');if(h)h.textContent=L(['مساعدة','Help']);ms.textContent='';LOG.forEach(add);ms.scrollTop=ms.scrollHeight}
-function open(){if(!LOG.length)hello();w.classList.add('on')}
+function open(){paint();if(!LOG.length)hello();w.classList.add('on')}
 window.saifAsk=function(q){open();if(q)ask(q)};
 f.onclick=open;w.addEventListener('click',function(e){if(e.target===w||e.target.closest('.x'))hide()});
 w.querySelector('form').onsubmit=function(e){e.preventDefault();var q=inp.value;inp.value='';ask(q)};
@@ -132,5 +143,5 @@ w.querySelector('form').onsubmit=function(e){e.preventDefault();var q=inp.value;
 var tp=document.querySelector('#app .bar .top');if(tp){var h=document.createElement('button');h.type='button';h.className='home-btn asth';h.dataset.notr='';h.onclick=open;tp.appendChild(h)}
 var lf=$('lgfg');if(lf){var l=document.createElement('button');l.type='button';l.className='no astl';l.dataset.notr='';l.onclick=open;lf.after(l)}
 var pos=function(){f.classList.toggle('up',$('acct').classList.contains('on'))};pos();new MutationObserver(pos).observe($('acct'),{attributes:true,attributeFilter:['class']});
-addEventListener('saif:logout',function(){LOG=[];asked=[];ms.textContent='';hide()});addEventListener('saif:lang',paint);paint();
+addEventListener('saif:login',function(){noAI=false;paint()});addEventListener('saif:logout',function(){seq++;LOG=[];asked=[];ms.textContent='';hide()});addEventListener('saif:lang',paint);paint();
 })();

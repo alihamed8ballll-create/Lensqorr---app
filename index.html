@@ -303,7 +303,7 @@ async function loadPriv(){try{const s=await F.getDoc(F.doc(db,'private','app'));
 C.srvOn=()=>!!window.SAIF_SERVER_URL;
 async function srv(a,o,tok){if(!C.srvOn())throw {code:'no-server'};
   const t=tok||(a==='forgot'?'':await auth.currentUser.getIdToken());
-  const r=await lim(fetch(window.SAIF_SERVER_URL,{method:'POST',body:JSON.stringify(Object.assign({a,t},o))}).then(x=>x.json()),30000,'t-srv');
+  const r=await lim(fetch(window.SAIF_SERVER_URL,{method:'POST',body:JSON.stringify(Object.assign({a,t},o))}).then(x=>x.json()),a==='ai'?60000:30000,'t-srv');
   if(!r.ok)throw {code:r.code};return r}
 const tell=(a,id)=>{if(C.srvOn())srv(a,{id}).catch(e=>console.error(e))};
 const PK='saif_push';
@@ -313,6 +313,7 @@ C.pushOn=async()=>{await C.ready;const m=await lim(import(BASE+'firebase-messagi
 /* عند الخروج يُفصل الجهاز حتى لا تصل إشعارات الموظف لمن بعده */
 async function dropPush(){let token='';try{token=localStorage.getItem(PK)||'';localStorage.removeItem(PK)}catch(e){}if(!token||!auth.currentUser)return;try{const t=await auth.currentUser.getIdToken();srv('untoken',{token},t).catch(()=>{})}catch(e){}}
 C.forgot=u=>srv('forgot',{u:String(u||'').trim().toLowerCase().replace(/\s+/g,'')});
+C.ai=(m,lang)=>srv('ai',{m,lang});
 C.resets=async()=>(await srv('resets')).list;
 C.reset=async uid=>(await srv('reset',{uid})).pw;
 C.resetNo=uid=>srv('resetno',{uid});
@@ -3281,8 +3282,8 @@ body,button,input,select,textarea{font-family:'IBM Plex Sans Arabic',Tahoma,sans
 var AC=window.AudioContext||window.webkitAudioContext,ac=null,K='saif_snd',last=0;
 var on=function(){try{return localStorage.getItem(K)!=='0'}catch(e){return true}};
 /* [التردد، البداية، المدة، قوة الصوت] */
-var S={tap:[[1050,0,.13,.55]],ok:[[880,0,.14,.5],[1320,.11,.24,.5]],back:[[700,0,.15,.55]],no:[[620,0,.15,.5],[440,.13,.24,.5]]};
-function tone(k){S[k].forEach(function(n){var t=ac.currentTime+n[1]+.02,o=ac.createOscillator(),g=ac.createGain();o.type='triangle';o.frequency.value=n[0];g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(n[3],t+.006);g.gain.exponentialRampToValueAtTime(.0001,t+n[2]);o.connect(g);g.connect(ac.destination);o.start(t);o.stop(t+n[2]+.02)})}
+var S={tap:[[620,0,.05,.26]],ok:[[660,0,.09,.24],[990,.08,.14,.24]],back:[[420,0,.07,.26]],no:[[300,0,.1,.26],[220,.09,.14,.26]]};
+function tone(k){S[k].forEach(function(n){var t=ac.currentTime+n[1]+.02,o=ac.createOscillator(),g=ac.createGain();o.type='sine';o.frequency.value=n[0];g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(n[3],t+.006);g.gain.exponentialRampToValueAtTime(.0001,t+n[2]);o.connect(g);g.connect(ac.destination);o.start(t);o.stop(t+n[2]+.02)})}
 /* يُجهَّز مخرج الصوت عند لمس الشاشة حتى لا تضيع بداية أول نغمة */
 function wake(){if(!AC||!on())return;try{ac=ac||new AC();if(ac.state!=='running')ac.resume().catch(function(){})}catch(e){}}
 function bind(d){d.addEventListener('pointerdown',wake,true);d.addEventListener('touchend',wake,true);d.addEventListener('click',click,true)}
