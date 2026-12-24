@@ -20,7 +20,7 @@ function push(){try{history.pushState({snav:1,d:d+1,g:true},'',base()+location.h
 function fire(){setTimeout(function(){var e;try{e=new HashChangeEvent('hashchange')}catch(x){e=new Event('hashchange')}e.snav=1;dispatchEvent(e)},0)}
 
 /* النوافذ المفتوحة فوق الصفحة */
-var IDS=['hdrw','suprail','lg','rg','av2','sn','emg','ntc','ntd','rdv','suprp','supv','dp','vqs','dn','dc'];
+var IDS=['hdrw','suprail','lg','rg','av2','sn','emg','ntc','ntd','rdv','suprp','supv','dp','vqs','dn','dc','ast'];
 function frame(){var f=document.body&&document.body.dataset.view==='app'&&document.querySelector('.panel.active iframe');
  try{return f&&f.contentDocument&&f.contentDocument.body?f:null}catch(e){return null}}
 function scan(){var o={},f=frame();
@@ -3362,6 +3362,8 @@ if('serviceWorker'in navigator)navigator.serviceWorker.addEventListener('message
 if(C.prof)dispatchEvent(new Event('saif:login'));
 })();
 </script>
+<script src="lang.js"></script>
+<script src="assistant.js"></script>
 <script>if('serviceWorker'in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{})</script>
 </body>
 </html>
