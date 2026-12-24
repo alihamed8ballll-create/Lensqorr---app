@@ -218,6 +218,9 @@ var K='saif_lang',D={},RAW=`
 دخول الإدارة العامة = General management login
 اطلاع على قسم المشرفين وقسم المنسق وجميع المستندات = View the supervisor and coordinator sections and all documents
 جارٍ التحقق… = Checking…
+تم إرسال طلب التسجيل = Registration request sent
+بعد موافقة المشرف، ادخل برقم جوالك وكلمة المرور. = Once your supervisor approves, log in with your mobile number and password.
+العودة لتسجيل الدخول = Back to log in
 خدمات وطلبات الضباط لحسابات ضباط الأمن فقط. حسابك يستخدم لوحته من القائمة. = Officer services are for security officer accounts only. Open your own panel from the menu.
 بانتظار المشرف = Waiting for supervisor
 استلمه المشرف = Received by supervisor

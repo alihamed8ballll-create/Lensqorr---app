@@ -423,12 +423,12 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
 #intro{position:fixed;inset:0;z-index:100000;background:#1c1d28;overflow:hidden;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;
   font-family:'IBM Plex Sans Arabic','Noto Kufi Arabic',Tahoma,sans-serif}
 #intro canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
-#intro .stg,#lg .vf .stg{position:absolute;left:50%;top:45%;width:min(78vw,400px);aspect-ratio:900/580;transform:translate(-50%,-50%);perspective:700px}
-#intro .grp,#lg .vf .grp{position:absolute;inset:0;transform-style:preserve-3d}
-#intro .pc,#lg .vf .pc{position:absolute;inset:0;width:100%;height:100%;overflow:visible;opacity:0;will-change:transform,opacity}
-#intro .co,#lg .vf .co{transform-origin:50% 50%;backface-visibility:visible}
-#intro .wlo,#lg .vf .wlo{transform-origin:36.7% 37.9%}#intro .wro,#lg .vf .wro{transform-origin:63% 37.9%}
-#intro .hd,#lg .vf .hd{transform-origin:50% 27.6%}#intro .sh,#lg .vf .sh{transform-origin:50% 60%}
+#intro .stg,:is(#lg,#rg) .vf .stg{position:absolute;left:50%;top:45%;width:min(78vw,400px);aspect-ratio:900/580;transform:translate(-50%,-50%);perspective:700px}
+#intro .grp,:is(#lg,#rg) .vf .grp{position:absolute;inset:0;transform-style:preserve-3d}
+#intro .pc,:is(#lg,#rg) .vf .pc{position:absolute;inset:0;width:100%;height:100%;overflow:visible;opacity:0;will-change:transform,opacity}
+#intro .co,:is(#lg,#rg) .vf .co{transform-origin:50% 50%;backface-visibility:visible}
+#intro .wlo,:is(#lg,#rg) .vf .wlo{transform-origin:36.7% 37.9%}#intro .wro,:is(#lg,#rg) .vf .wro{transform-origin:63% 37.9%}
+#intro .hd,:is(#lg,#rg) .vf .hd{transform-origin:50% 27.6%}#intro .sh,:is(#lg,#rg) .vf .sh{transform-origin:50% 60%}
 #intro .snd{position:absolute;bottom:calc(26px + env(safe-area-inset-bottom,0px));left:50%;transform:translateX(-50%);display:none;align-items:center;gap:8px;
   border:1px solid rgba(217,184,114,.35);background:rgba(217,184,114,.08);color:#d9b872;border-radius:999px;padding:8px 14px;font:500 12.5px inherit;font-family:inherit;z-index:2}
 #intro .snd svg{width:16px;height:16px}
@@ -588,10 +588,10 @@ window.__introSeek=function(t,exAt){seek=true;cancelAnimationFrame(raf);if(exAt!
 #lg .win circle,#lg .win path{stroke-dasharray:300;stroke-dashoffset:0;animation:lgDraw 1s ease both}
 #lg .win path{stroke-dasharray:70;animation:lgTick .45s .55s ease both}
 /* حركة التحقق من الدخول: نسر شاشة الفتح */
-#lg .vf{position:absolute;inset:0;border-radius:12px;background:var(--bg2);display:none;overflow:hidden}
+:is(#lg,#rg) .vf{position:absolute;inset:0;border-radius:12px;background:var(--bg2);display:none;overflow:hidden}
 #lg .bx.chk .vf{display:block;animation:vfIn .2s ease both}
-#lg .vf .stg{top:50%;width:min(66%,240px)}
-#lg .vf canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+:is(#lg,#rg) .vf .stg{top:50%;width:min(66%,240px)}
+:is(#lg,#rg) .vf canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .vft{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 @keyframes vfIn{from{opacity:0}}
 @media(prefers-reduced-motion:reduce){#lg .bx.chk .vft{width:auto;height:auto;clip-path:none;left:0;right:0;top:calc(50% + 90px);text-align:center}}
@@ -699,6 +699,16 @@ window.__introSeek=function(t,exAt){seek=true;cancelAnimationFrame(raf);if(exAt!
 #lg .reg{width:100%;border:1.5px solid rgba(217,184,114,.5);border-radius:14px;padding:11px;margin-top:8px;background:none;color:var(--gold2);font:inherit;font-size:15px;font-weight:800}
 #rg{position:fixed;inset:0;z-index:105;display:none;overflow-y:auto;padding:20px;background:rgba(8,9,18,.92);font-family:Noto Kufi Arabic,Tahoma,sans-serif;color:var(--tx)}
 #rg.on{display:flex}
+/* انتظار إنشاء الحساب: نسر شاشة الفتح، ثم علامة النجاح */
+#rg .rgw{position:fixed;inset:0;z-index:2;background:var(--bg2);animation:vfIn .2s ease both}
+#rg .rgw[hidden],#rg .rgd[hidden]{display:none}
+#rg .rgw .vf{display:block;border-radius:0}
+#rg .rgd{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:24px;text-align:center;background:var(--bg2);animation:vfIn .15s ease both}
+#rg .rgd svg{width:72px;height:72px;fill:none;stroke:var(--ok,#7fe0b0);stroke-width:5;stroke-linecap:round;stroke-linejoin:round}
+#rg .rgd circle{stroke-dasharray:300;animation:lgDraw .4s ease both}#rg .rgd path{stroke-dasharray:300;animation:lgDraw .4s .15s ease both}
+#rg .rgd b{font-size:21px;color:var(--gold2);outline:0}#rg .rgd p{margin:0 0 10px;color:var(--mu);font-size:15px;line-height:1.8;max-width:300px}
+#rg .rgd button{width:100%;max-width:300px;min-height:52px;border:0;border-radius:var(--rs,12px);background:var(--acc,var(--gold));color:#1b1407;font:inherit;font-size:16px;font-weight:800}
+@media(prefers-reduced-motion:reduce){#rg .rgw,#rg .rgw *{animation:none!important}#rg .rgw .vft{width:auto;height:auto;clip-path:none;left:0;right:0;top:calc(50% + 90px);text-align:center}}
 #rg form{width:100%;max-width:380px;margin:auto;background:linear-gradient(160deg,var(--card),var(--bg2));border:1px solid rgba(217,184,114,.45);border-radius:22px;padding:22px 20px}
 #rg h2{margin:0 0 12px;font-size:20px;color:var(--gold2);text-align:center}
 #rg .warn{margin:0 0 6px;padding:10px 12px;border:1.5px solid #ff4d4d;border-radius:12px;background:rgba(255,45,45,.14);color:#ff5c5c;font-weight:800;text-align:center}
@@ -725,12 +735,18 @@ window.__introSeek=function(t,exAt){seek=true;cancelAnimationFrame(raf);if(exAt!
     <button type="button" class="x" id="rgcode">عندي رمز التحقق</button>
     <button type="button" class="x" id="rgx">رجوع</button>
   </form>
+  <div class="rgw" id="rgw" hidden>
+    <div class="vf" id="rgeg" aria-hidden="true"></div><span class="vft" role="status" id="rgvf"></span>
+    <div class="rgd" id="rgd" hidden><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="45"/><path d="M29 52l14 14 29-31"/></svg><b id="rgdt" tabindex="-1">تم إرسال طلب التسجيل</b><p>بعد موافقة المشرف، ادخل برقم جوالك وكلمة المرور.</p><button type="button" id="rgdx">العودة لتسجيل الدخول</button></div>
+  </div>
 </div>
 <script>
 (function(){
 const $=i=>document.getElementById(i);
 const digits=s=>s.replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).trim();
-$('lgreg').onclick=()=>{$('rge').textContent='';$('rg').classList.add('on');$('rgn').focus()};
+let EG=null;const wOff=()=>{if(EG){EG.stop();EG=null}$('rgw').hidden=$('rgd').hidden=true;$('rgvf').textContent='';$('rgf').inert=false};
+$('rgdx').onclick=()=>{wOff();$('rgf').reset();$('rgf').querySelector('[type=submit]').disabled=false;$('rge').textContent='';$('rg').classList.remove('on')};
+$('lgreg').onclick=()=>{if(!$('rgd').hidden)$('rgdx').click();$('rge').textContent='';$('rg').classList.add('on');$('rgn').focus()};
 $('rgx').onclick=()=>$('rg').classList.remove('on');
 window.addEventListener('hashchange',()=>$('rg').classList.remove('on'));
 if(window.SAIF_CLOUD&&SAIF_CLOUD.on){$('rgcl').hidden=false;$('rgcode').hidden=true;$('rgf').querySelector('[type=submit]').textContent='إنشاء الحساب وإرساله للمشرف'}
@@ -742,8 +758,9 @@ $('rgf').onsubmit=e=>{
   if(window.SAIF_CLOUD&&SAIF_CLOUD.on){const pw=$('rgpw').value,b=$('rgf').querySelector('[type=submit]');
     if(pw.length<6)return $('rge').textContent='كلمة المرور يجب ألا تقل عن 6 أحرف أو أرقام';
     if(pw!==$('rgpw2').value)return $('rge').textContent='كلمتا المرور غير متطابقتين';
-    b.disabled=true;$('rge').style.color='';$('rge').textContent='جارٍ إنشاء الحساب…';
-    SAIF_CLOUD.register({n:n,i:i,j:j,m:m,s:s,sup:$('rgv').value,supName:$('rgv').selectedOptions[0].textContent,pw:pw}).then(()=>{$('rge').style.color='#7fe0b0';$('rge').textContent='✓ تم إرسال طلب التسجيل إلى المشرف. بعد موافقته ادخل برقم جوالك وكلمة المرور.';$('rgpw').value=$('rgpw2').value=''},e=>{b.disabled=false;$('rge').style.color='';$('rge').textContent=SAIF_CLOUD.msg(e)});return}
+    b.disabled=true;$('rge').style.color='';$('rge').textContent='';if(document.activeElement)document.activeElement.blur();wOff();$('rgw').hidden=false;$('rgf').inert=true;$('rgvf').textContent='جارٍ إنشاء الحساب…';
+    const eg=EG=saifEagle($('rgeg')),t0=Date.now(),end=(f,min)=>x=>setTimeout(()=>eg.out(()=>f(x)),Math.max(0,min-(Date.now()-t0)));
+    SAIF_CLOUD.register({n:n,i:i,j:j,m:m,s:s,sup:$('rgv').value,supName:$('rgv').selectedOptions[0].textContent,pw:pw}).then(end(()=>{$('rgpw').value=$('rgpw2').value='';$('rgvf').textContent='';$('rgd').hidden=false;$('rgdt').focus({preventScroll:true})},1850),end(e=>{b.disabled=false;wOff();$('rge').textContent=SAIF_CLOUD.msg(e)},1000));return}
   const t='طلب تسجيل جديد\nالاسم: '+n+'\nرقم الهوية: '+i+'\nالرقم الوظيفي: '+j+'\nالجوال: '+m+'\nالموقع: '+s;
   window.open('https://wa.me/'+$('rgv').value+'?text='+encodeURIComponent(t),'_blank','noopener');
   window.saifPending({n:n,i:i,j:j,m:m,s:s,sup:$('rgv').value});
