@@ -423,12 +423,12 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
 #intro{position:fixed;inset:0;z-index:100000;background:#1c1d28;overflow:hidden;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;
   font-family:'IBM Plex Sans Arabic','Noto Kufi Arabic',Tahoma,sans-serif}
 #intro canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
-#intro .stg{position:absolute;left:50%;top:45%;width:min(78vw,400px);aspect-ratio:900/580;transform:translate(-50%,-50%);perspective:700px}
-#intro .grp{position:absolute;inset:0;transform-style:preserve-3d}
-#intro .pc{position:absolute;inset:0;width:100%;height:100%;overflow:visible;opacity:0;will-change:transform,opacity}
-#intro .co{transform-origin:50% 50%;backface-visibility:visible}
-#intro .wlo{transform-origin:36.7% 37.9%}#intro .wro{transform-origin:63% 37.9%}
-#intro .hd{transform-origin:50% 27.6%}#intro .sh{transform-origin:50% 60%}
+#intro .stg,#lg .vf .stg{position:absolute;left:50%;top:45%;width:min(78vw,400px);aspect-ratio:900/580;transform:translate(-50%,-50%);perspective:700px}
+#intro .grp,#lg .vf .grp{position:absolute;inset:0;transform-style:preserve-3d}
+#intro .pc,#lg .vf .pc{position:absolute;inset:0;width:100%;height:100%;overflow:visible;opacity:0;will-change:transform,opacity}
+#intro .co,#lg .vf .co{transform-origin:50% 50%;backface-visibility:visible}
+#intro .wlo,#lg .vf .wlo{transform-origin:36.7% 37.9%}#intro .wro,#lg .vf .wro{transform-origin:63% 37.9%}
+#intro .hd,#lg .vf .hd{transform-origin:50% 27.6%}#intro .sh,#lg .vf .sh{transform-origin:50% 60%}
 #intro .snd{position:absolute;bottom:calc(26px + env(safe-area-inset-bottom,0px));left:50%;transform:translateX(-50%);display:none;align-items:center;gap:8px;
   border:1px solid rgba(217,184,114,.35);background:rgba(217,184,114,.08);color:#d9b872;border-radius:999px;padding:8px 14px;font:500 12.5px inherit;font-family:inherit;z-index:2}
 #intro .snd svg{width:16px;height:16px}
@@ -469,8 +469,10 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
 <script>
 (function(){
 var el=document.getElementById('intro');if(!el)return;
-var cv=el.querySelector('canvas'),cx=cv.getContext('2d'),stg=el.querySelector('.stg'),grp=el.querySelector('.grp'),
- co=el.querySelector('.co'),wlo=el.querySelector('.wlo'),wro=el.querySelector('.wro'),sh=el.querySelector('.sh'),hd=el.querySelector('.hd'),gr=el.querySelector('.gl rect');
+var cv=el.querySelector('canvas'),cx=cv.getContext('2d'),stg=el.querySelector('.stg'),P=parts(el);
+function parts(e){var q=function(c){return e.querySelector(c)};return {grp:q('.grp'),co:q('.co'),wlo:q('.wlo'),wro:q('.wro'),sh:q('.sh'),hd:q('.hd'),gr:q('.gl rect')}}
+/* نسخة من النسر لشاشة التحقق من الدخول، لأن شاشة الفتح تُحذف بعد انتهائها */
+var COPY=(el.querySelector('svg').outerHTML+el.querySelector('.stg').outerHTML).replace(/(id="|url\(#)i/g,'$1vi');
 var calm=matchMedia('(prefers-reduced-motion:reduce)').matches,MIN=(function(){try{var d=new Date().toDateString(),s=localStorage.getItem('saif_intro')===d;localStorage.setItem('saif_intro',d);return s?1500:3300}catch(e){return 3300}})(),EXD=MIN<2000?600:950,T0=150;
 function k(t,a,b){return t<=a?0:t>=b?1:(t-a)/(b-a)}
 function o3(x){return 1-Math.pow(1-x,3)}function o4(x){return 1-Math.pow(1-x,4)}
@@ -483,25 +485,28 @@ function star(x,y,R,a,rot){if(a<=0)return;cx.save();cx.translate(x,y);cx.globalC
   var lg=cx.createLinearGradient(-s[0],0,s[0],0);lg.addColorStop(0,'rgba(255,240,210,0)');lg.addColorStop(.5,'rgba(255,252,240,'+a*(i?.55:1)+')');lg.addColorStop(1,'rgba(255,240,210,0)');
   cx.fillStyle=lg;cx.beginPath();cx.moveTo(-s[0],0);cx.quadraticCurveTo(0,-s[1],s[0],0);cx.quadraticCurveTo(0,s[1],-s[0],0);cx.fill();cx.restore()}});
  cx.restore()}
+function pose(p,u,sw){
+ // 1) centre core pops and spins in
+ var pc=k(u,0,420);p.co.style.opacity=k(u,0,40);p.co.style.transform='scale('+(.3+.7*back(pc,2.4))+') rotateY('+(-200*(1-o3(k(u,0,520))))+'deg)';
+ // 2) head rises out of the core and closes the gap
+ var ph=k(u,300,560);p.hd.style.opacity=k(u,300,340);p.hd.style.transform='translateY('+(14*(1-back(ph,2.2))+6*(1-k(u,420,600)))+'%) scale('+(.6+.4*back(ph,2))+')';
+ // 3) wings extend outward and rise into the V
+ var pw=k(u,450,1150),ew=o4(pw),ang=12*(1-io(k(u,450,1400)));
+ p.wlo.style.opacity=k(u,450,500);p.wlo.style.transform='rotate('+(-ang)+'deg) scaleX('+(.08+.92*ew)+')';
+ p.wro.style.opacity=k(u,450,500);p.wro.style.transform='rotate('+ang+'deg) scaleX('+(.08+.92*ew)+')';
+ // 4) shield slides down from behind
+ var ps=k(u,800,1300);p.sh.style.opacity=k(u,800,900);p.sh.style.transform='translateY('+(-26*(1-o3(ps)))+'%) scale('+(.9+.1*o3(ps))+')';
+ // light sweep
+ p.gr.setAttribute('transform','translate('+(-200+1300*sw)+' 0) skewX(-18)');
+}
 function draw(t,ex){
  var u=t-T0,SW=stg.offsetWidth,r=stg.getBoundingClientRect(),C={x:r.left+r.width/2,y:r.top+r.height/2};
  cx.setTransform(DPR,0,0,DPR,0,0);cx.clearRect(0,0,W,H);
  // whole mark: starts small, slow push-in, settles
  var gs=.42+.5*o4(k(u,0,1300))+.08*io(k(u,900,2300)),gry=-10*(1-io(k(u,600,2000)))*Math.sin(Math.min(1,k(u,600,2000))*Math.PI);
  if(ex!=null){var xe=k(t,ex,ex+EXD);gs*=1+1.6*io(xe)-.05*Math.sin(Math.min(1,xe*3.2)*Math.PI)}
- grp.style.transform='scale('+gs+') rotateY('+gry+'deg)';grp.style.opacity=ex==null?1:1-k(t,ex+330,ex+EXD);
- // 1) centre core pops and spins in
- var pc=k(u,0,420);co.style.opacity=k(u,0,40);co.style.transform='scale('+(.3+.7*back(pc,2.4))+') rotateY('+(-200*(1-o3(k(u,0,520))))+'deg)';
- // 2) head rises out of the core and closes the gap
- var ph=k(u,300,560);hd.style.opacity=k(u,300,340);hd.style.transform='translateY('+(14*(1-back(ph,2.2))+6*(1-k(u,420,600)))+'%) scale('+(.6+.4*back(ph,2))+')';
- // 3) wings extend outward and rise into the V
- var pw=k(u,450,1150),ew=o4(pw),ang=12*(1-io(k(u,450,1400)));
- wlo.style.opacity=k(u,450,500);wlo.style.transform='rotate('+(-ang)+'deg) scaleX('+(.08+.92*ew)+')';
- wro.style.opacity=k(u,450,500);wro.style.transform='rotate('+ang+'deg) scaleX('+(.08+.92*ew)+')';
- // 4) shield slides down from behind
- var ps=k(u,800,1300);sh.style.opacity=k(u,800,900);sh.style.transform='translateY('+(-26*(1-o3(ps)))+'%) scale('+(.9+.1*o3(ps))+')';
- // light sweep
- gr.setAttribute('transform','translate('+(-200+1300*io(k(u,1500,2300)))+' 0) skewX(-18)');
+ P.grp.style.transform='scale('+gs+') rotateY('+gry+'deg)';P.grp.style.opacity=ex==null?1:1-k(t,ex+330,ex+EXD);
+ pose(P,u,io(k(u,1500,2300)));
  // 5) star flare on the right wing tip
  var sa=k(u,650,1000)*(1-k(u,1650,2200));
  if(sa>0){var sc=SW/900*gs,tx=C.x+444*sc,ty=C.y-158*sc,tw=.8+.2*Math.sin(u*.025);star(tx,ty,SW*.09*(.5+.5*o3(k(u,650,1100)))*tw,sa*(ex==null?1:1-k(t,ex,ex+200)),u*.0006)}
@@ -520,6 +525,20 @@ function rdy(){ready=true}
 if(document.readyState==='complete')rdy();else addEventListener('load',rdy);setTimeout(rdy,4000);
 el.addEventListener('click',function(){if(performance.now()-t0>800){ready=true;MIN=0}});
 raf=requestAnimationFrame(loop);
+/* ---------- نفس حركة النسر أثناء التحقق من الدخول ---------- */
+window.saifEagle=function(box){
+ var c2=document.createElement('canvas'),d=document.createElement('div');d.innerHTML=COPY;box.textContent='';while(d.firstChild)box.appendChild(d.firstChild);box.appendChild(c2);
+ var p=parts(box),st=box.querySelector('.stg'),x2=c2.getContext('2d'),id=0,s0=performance.now(),end=null,cb=null;
+ c2.width=box.clientWidth*DPR;c2.height=box.clientHeight*DPR;
+ function fr(){id=0;if(!box.isConnected)return;var u=calm?3200:(performance.now()-s0)*1.25,e=end==null?0:k(performance.now()-end,0,calm?1:300),lp=u>2300&&!calm?((u-2300)%1700)/1700:null;
+  var gs=(.42+.5*o4(k(u,0,1300))+.08*io(k(u,900,2300)))*(1+(lp==null?0:.025*Math.sin(lp*Math.PI*2)))*(1+.9*io(e)),ry=-10*(1-io(k(u,600,2000)))*Math.sin(k(u,600,2000)*Math.PI);
+  p.grp.style.transform='scale('+gs+') rotateY('+ry+'deg)';p.grp.style.opacity=1-e;pose(p,u,lp==null?io(k(u,1500,2300)):io(k(lp,.35,1)));
+  x2.setTransform(DPR,0,0,DPR,0,0);x2.clearRect(0,0,c2.width,c2.height);
+  var sa=k(u,650,1000)*(1-k(u,1650,2200))*(1-e);if(sa>0){var w=st.offsetWidth,q=w/900*gs,old=cx;cx=x2;star(st.offsetLeft+444*q,st.offsetTop-158*q,w*.09*(.5+.5*o3(k(u,650,1100)))*(.8+.2*Math.sin(u*.025)),sa,u*.0006);cx=old}
+  if(e>=1){fin();return}if(!calm||end!=null)id=requestAnimationFrame(fr)}
+ function fin(){var f=cb;cb=null;f&&f()}
+ fr();
+ return {out:function(f){end=performance.now();cb=f;setTimeout(fin,450);if(!id)fr()},stop:function(){cancelAnimationFrame(id);cb=null;box.textContent=''}}};
 window.__introSeek=function(t,exAt){seek=true;cancelAnimationFrame(raf);if(exAt!=null&&t>=exAt&&ex==null){ex=exAt;done()}draw(t,t>=exAt?exAt:null)};
 })();
 </script>
@@ -568,24 +587,14 @@ window.__introSeek=function(t,exAt){seek=true;cancelAnimationFrame(raf);if(exAt!
 #lg .win svg{width:96px;height:96px;fill:none;stroke:var(--gold);stroke-width:5;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 0 12px rgba(217,184,114,.55))}
 #lg .win circle,#lg .win path{stroke-dasharray:300;stroke-dashoffset:0;animation:lgDraw 1s ease both}
 #lg .win path{stroke-dasharray:70;animation:lgTick .45s .55s ease both}
-/* حركة التحقق من الدخول: بنفس مكان علامة الصح حتى تكمل منها */
-#lg .vf{position:absolute;inset:0;border-radius:12px;background:var(--bg2);color:var(--acc,var(--gold));display:none;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:20px}
-#lg .bx.chk .vf{display:flex;animation:vfIn .2s ease both}
-#lg .vf svg{width:72px;height:72px;fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;overflow:visible}
-#lg .vf i{height:33px}
-#lg .vf circle{transform-origin:50px 50px}
-#lg .vf .v0{stroke-width:2;opacity:.16}
-#lg .vf .v1{stroke-width:4;stroke-dasharray:26 74;animation:vfTurn 1.1s cubic-bezier(.55,.25,.4,.8) infinite}
-#lg .vf .v2{stroke-width:1.5;opacity:.5;stroke-dasharray:8 25.333;animation:vfTurn 3.2s linear infinite reverse}
-#lg .vf .v3{stroke-width:3;stroke-dasharray:100;animation:vfDraw .5s cubic-bezier(.3,.7,.3,1) both}
-#lg .vf .v4{stroke-width:2;animation:vfScan 1.1s .25s cubic-bezier(.45,0,.55,1) infinite both}
-#lg .vf .v4 rect{stroke:none}
+/* حركة التحقق من الدخول: نسر شاشة الفتح */
+#lg .vf{position:absolute;inset:0;border-radius:12px;background:var(--bg2);display:none;overflow:hidden}
+#lg .bx.chk .vf{display:block;animation:vfIn .2s ease both}
+#lg .vf .stg{top:50%;width:min(66%,240px)}
+#lg .vf canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .vft{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 @keyframes vfIn{from{opacity:0}}
-@keyframes vfTurn{to{transform:rotate(360deg)}}
-@keyframes vfDraw{from{stroke-dashoffset:100}to{stroke-dashoffset:0}}
-@keyframes vfScan{from{transform:translateY(0)}to{transform:translateY(82px)}}
-@media(prefers-reduced-motion:reduce){#lg .bx.chk .vft{width:auto;height:auto;clip-path:none;left:0;right:0;top:calc(50% + 40px);text-align:center}#lg .vf .v4{display:none}}
+@media(prefers-reduced-motion:reduce){#lg .bx.chk .vft{width:auto;height:auto;clip-path:none;left:0;right:0;top:calc(50% + 90px);text-align:center}}
 #lg .win b{font-size:22px;color:var(--gold2);animation:lgUp .5s .6s both}
 @keyframes lgFade{from{opacity:0}}
 @keyframes lgCard{from{opacity:0;transform:translateY(50px) scale(.86)}}
@@ -679,9 +688,7 @@ window.__introSeek=function(t,exAt){seek=true;cancelAnimationFrame(raf);if(exAt!
     <button type="button" class="no" id="lgfg" hidden>نسيت كلمة المرور؟</button>
     <button type="button" class="reg" id="lgreg">تسجيل جديد</button>
     <button type="button" class="no" id="lgno">إلغاء</button>
-    <div class="vf" aria-hidden="true"><svg viewBox="0 0 100 100"><defs><clipPath id="vfc"><path d="M50 25l20 7v17c0 13-8 22-20 27-12-5-20-14-20-27V32z"/></clipPath><linearGradient id="vfg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="currentColor" stop-opacity="0"/><stop offset="1" stop-color="currentColor" stop-opacity=".55"/></linearGradient></defs>
-      <circle class="v0" cx="50" cy="50" r="45"/><circle class="v1" cx="50" cy="50" r="45" pathLength="100"/><circle class="v2" cx="50" cy="50" r="38" pathLength="100"/>
-      <path class="v3" d="M50 25l20 7v17c0 13-8 22-20 27-12-5-20-14-20-27V32z" pathLength="100"/><g clip-path="url(#vfc)"><g class="v4"><rect x="28" y="-4" width="44" height="28" fill="url(#vfg)"/><path d="M28 24h44"/></g></g></svg><i></i></div>
+    <div class="vf" id="lgeg" aria-hidden="true"></div>
     <span class="vft" role="status" id="lgvf"></span>
     <div class="win" role="status"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="45"/><path d="M29 52l14 14 29-31"/></svg><b id="lgwn"></b></div>
   </div>
@@ -988,14 +995,15 @@ const isStf=r=>r==='sup'||r==='pay'||r==='adm';
 let LGMODE='emp';function lgMode(){const m=LGM[LGMODE];document.getElementById('lgt').textContent=m[0];lg.querySelector('.s').textContent=m[1];lg.querySelector('.nt').textContent=m[2]+' · مشروع تحكم مكة المكرمة';document.getElementById('lgreg').hidden=LGMODE!=='emp';lg.dataset.mode=LGMODE==='emp'?'emp':'staff'}
 function openLogin(h){LGMODE=isStf(h)?h:'emp';lgMode();clearTimeout(winTimer);bx.classList.remove('good','bad');showPass(false);pendingHash=h;lge.textContent='';lgp.value='';lg.classList.add('on');setTimeout(()=>lgu.focus(),50)}
 function closeLogin(){lg.classList.remove('on');pendingHash=null}
+let LGE=null;
 function tryLogin(){
   if(bx.classList.contains('good'))return;
   const un=lgu.value.trim().replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).toLowerCase();
   const bad=m=>{lge.textContent=m;lgp.value='';lgp.focus();bx.classList.remove('bad');void bx.offsetWidth;bx.classList.add('bad')};
   if(window.SAIF_CLOUD&&SAIF_CLOUD.on){if(lgok.disabled)return;lge.textContent='';lgok.disabled=true;lgu.blur();lgp.blur();bx.classList.remove('bad');bx.classList.add('chk');const vf=document.getElementById('lgvf');vf.textContent='جارٍ التحقق…';
-    /* مهلة قصيرة حتى تكتمل دورة واحدة من الحركة ولا تظهر كوميض */
-    const t0=Date.now(),end=f=>x=>setTimeout(()=>{lgok.disabled=false;vf.textContent='';bx.classList.remove('chk');f(x)},Math.max(0,1100-(Date.now()-t0)));
-    SAIF_CLOUD.login(un,lgp.value).then(end(okLogin),end(e=>bad(SAIF_CLOUD.msg(e))));return}
+    /* الدخول الصحيح ينتظر اكتمال تركيب النسر ولمعته، والخطأ يظهر أسرع */
+    if(LGE)LGE.stop();const eg=LGE=saifEagle(document.getElementById('lgeg')),t0=Date.now(),end=(f,min)=>x=>setTimeout(()=>eg.out(()=>{lgok.disabled=false;vf.textContent='';f(x);const fin=()=>{bx.classList.remove('chk');if(LGE===eg){eg.stop();LGE=null}};bx.classList.contains('good')?setTimeout(fin,300):fin()}),Math.max(0,min-(Date.now()-t0)));
+    SAIF_CLOUD.login(un,lgp.value).then(end(okLogin,1850),end(e=>bad(SAIF_CLOUD.msg(e)),1000));return}
   const found=USERS.find(x=>x.u.toLowerCase()===un&&(x.h?[lgp.value,lgp.value.replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d))].some(v=>x.h===window.saifHash(x.u+'|'+v)):x.p===lgp.value));
   if(found)okLogin(found);else bad('اسم المستخدم أو كلمة المرور غير صحيحة');
 }
