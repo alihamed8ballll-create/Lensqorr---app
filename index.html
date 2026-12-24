@@ -568,6 +568,24 @@ window.__introSeek=function(t,exAt){seek=true;cancelAnimationFrame(raf);if(exAt!
 #lg .win svg{width:96px;height:96px;fill:none;stroke:var(--gold);stroke-width:5;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 0 12px rgba(217,184,114,.55))}
 #lg .win circle,#lg .win path{stroke-dasharray:300;stroke-dashoffset:0;animation:lgDraw 1s ease both}
 #lg .win path{stroke-dasharray:70;animation:lgTick .45s .55s ease both}
+/* حركة التحقق من الدخول: بنفس مكان علامة الصح حتى تكمل منها */
+#lg .vf{position:absolute;inset:0;border-radius:12px;background:var(--bg2);color:var(--acc,var(--gold));display:none;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:20px}
+#lg .bx.chk .vf{display:flex;animation:vfIn .2s ease both}
+#lg .vf svg{width:72px;height:72px;fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;overflow:visible}
+#lg .vf i{height:33px}
+#lg .vf circle{transform-origin:50px 50px}
+#lg .vf .v0{stroke-width:2;opacity:.16}
+#lg .vf .v1{stroke-width:4;stroke-dasharray:26 74;animation:vfTurn 1.1s cubic-bezier(.55,.25,.4,.8) infinite}
+#lg .vf .v2{stroke-width:1.5;opacity:.5;stroke-dasharray:8 25.333;animation:vfTurn 3.2s linear infinite reverse}
+#lg .vf .v3{stroke-width:3;stroke-dasharray:100;animation:vfDraw .5s cubic-bezier(.3,.7,.3,1) both}
+#lg .vf .v4{stroke-width:2;animation:vfScan 1.1s .25s cubic-bezier(.45,0,.55,1) infinite both}
+#lg .vf .v4 rect{stroke:none}
+.vft{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+@keyframes vfIn{from{opacity:0}}
+@keyframes vfTurn{to{transform:rotate(360deg)}}
+@keyframes vfDraw{from{stroke-dashoffset:100}to{stroke-dashoffset:0}}
+@keyframes vfScan{from{transform:translateY(0)}to{transform:translateY(82px)}}
+@media(prefers-reduced-motion:reduce){#lg .bx.chk .vft{width:auto;height:auto;clip-path:none;left:0;right:0;top:calc(50% + 40px);text-align:center}#lg .vf .v4{display:none}}
 #lg .win b{font-size:22px;color:var(--gold2);animation:lgUp .5s .6s both}
 @keyframes lgFade{from{opacity:0}}
 @keyframes lgCard{from{opacity:0;transform:translateY(50px) scale(.86)}}
@@ -661,6 +679,10 @@ window.__introSeek=function(t,exAt){seek=true;cancelAnimationFrame(raf);if(exAt!
     <button type="button" class="no" id="lgfg" hidden>نسيت كلمة المرور؟</button>
     <button type="button" class="reg" id="lgreg">تسجيل جديد</button>
     <button type="button" class="no" id="lgno">إلغاء</button>
+    <div class="vf" aria-hidden="true"><svg viewBox="0 0 100 100"><defs><clipPath id="vfc"><path d="M50 25l20 7v17c0 13-8 22-20 27-12-5-20-14-20-27V32z"/></clipPath><linearGradient id="vfg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="currentColor" stop-opacity="0"/><stop offset="1" stop-color="currentColor" stop-opacity=".55"/></linearGradient></defs>
+      <circle class="v0" cx="50" cy="50" r="45"/><circle class="v1" cx="50" cy="50" r="45" pathLength="100"/><circle class="v2" cx="50" cy="50" r="38" pathLength="100"/>
+      <path class="v3" d="M50 25l20 7v17c0 13-8 22-20 27-12-5-20-14-20-27V32z" pathLength="100"/><g clip-path="url(#vfc)"><g class="v4"><rect x="28" y="-4" width="44" height="28" fill="url(#vfg)"/><path d="M28 24h44"/></g></g></svg><i></i></div>
+    <span class="vft" role="status" id="lgvf"></span>
     <div class="win" role="status"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="45"/><path d="M29 52l14 14 29-31"/></svg><b id="lgwn"></b></div>
   </div>
 </div>
@@ -970,8 +992,10 @@ function tryLogin(){
   if(bx.classList.contains('good'))return;
   const un=lgu.value.trim().replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).toLowerCase();
   const bad=m=>{lge.textContent=m;lgp.value='';lgp.focus();bx.classList.remove('bad');void bx.offsetWidth;bx.classList.add('bad')};
-  if(window.SAIF_CLOUD&&SAIF_CLOUD.on){if(lgok.disabled)return;lge.textContent='جارٍ التحقق…';lgok.disabled=true;
-    SAIF_CLOUD.login(un,lgp.value).then(p=>{lgok.disabled=false;lge.textContent='';okLogin(p)},e=>{lgok.disabled=false;bad(SAIF_CLOUD.msg(e))});return}
+  if(window.SAIF_CLOUD&&SAIF_CLOUD.on){if(lgok.disabled)return;lge.textContent='';lgok.disabled=true;lgu.blur();lgp.blur();bx.classList.remove('bad');bx.classList.add('chk');const vf=document.getElementById('lgvf');vf.textContent='جارٍ التحقق…';
+    /* مهلة قصيرة حتى تكتمل دورة واحدة من الحركة ولا تظهر كوميض */
+    const t0=Date.now(),end=f=>x=>setTimeout(()=>{lgok.disabled=false;vf.textContent='';bx.classList.remove('chk');f(x)},Math.max(0,1100-(Date.now()-t0)));
+    SAIF_CLOUD.login(un,lgp.value).then(end(okLogin),end(e=>bad(SAIF_CLOUD.msg(e))));return}
   const found=USERS.find(x=>x.u.toLowerCase()===un&&(x.h?[lgp.value,lgp.value.replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d))].some(v=>x.h===window.saifHash(x.u+'|'+v)):x.p===lgp.value));
   if(found)okLogin(found);else bad('اسم المستخدم أو كلمة المرور غير صحيحة');
 }
