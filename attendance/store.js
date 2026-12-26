@@ -70,6 +70,8 @@ function Cloud(){
     async resetKey(k){const old=Object.assign({},k.old);if(k.id)old[k.id]=k.pk;await lim(F.updateDoc(F.doc(db,'attKeys',k.uid),{id:'',pk:'',old,by:me.n}),30000,'net')},
     /* مساواة فقط على uid والشهر، فلا يحتاج فهرساً */
     mine:(f,bad)=>{const n=Date.now();return sub(F.query(col('att'),F.where('uid','==',me.uid),F.where('m','in',[monthOf(n),monthOf(n-26e8)])),f,bad)},
+    /* شهر أقدم: مع الشهرين حوله حتى تكتمل ورديات آخر الليل */
+    async month(a){const s=await lim(F.getDocs(F.query(col('att'),F.where('uid','==',me.uid),F.where('m','in',a))),20000,'net');return rows(s)},
     async add(r){const id=r.uid+'_'+r.ts,ref=F.doc(db,'att',id),{lat,lng,...o}=r;
       const d=Object.assign({},o,{m:monthOf(r.ts),at:F.serverTimestamp()});if(!r.man){d.lat=lat;d.lng=lng;d.loc=new F.GeoPoint(lat,lng)}
       if(!navigator.onLine)throw E('net');
@@ -87,7 +89,7 @@ function Demo(){
   const emps=['ماجد العتيبي','فهد الزهراني','سلطان القرشي','عبدالله الحارثي','نورة السلمي','ياسر الغامدي','ريم الشهري'].map((n,i)=>({uid:'e'+i,u:'050000000'+i,n,site:sites[i%2].n}));
   let att=[],keys=emps.slice(0,6).map((e,i)=>({uid:e.uid,id:'k'+i,pk:'x',old:{},dev:'d'+(i===5?4:i),n:e.n,u:e.u}));
   const P=(e,k,ts,x)=>{const s=sites[emps.indexOf(e)%2];att.push(Object.assign({id:e.uid+'_'+ts,uid:e.uid,n:e.n,u:e.u,k,ts,at:ts+900,sid:s.id,sn:s.n,lat:s.lat+.0003,lng:s.lng-.0002,acc:12,dst:38,kid:'k0',sg:'x'},x))};
-  for(let d=1;d<13;d++)emps.forEach((e,i)=>{if((d+i)%7===0||i===6)return;const a=day0-d*24*H+7*H+((i*7+d*5)%23-9)*6e4;P(e,'in',a);if(!(d===3&&i===2))P(e,'out',a+8*H+((i*3+d)%20)*6e4)});
+  for(let d=1;d<50;d++)emps.forEach((e,i)=>{if((d+i)%7===0||i===6)return;const a=day0-d*24*H+7*H+((i*7+d*5)%23-9)*6e4;P(e,'in',a);if(!(d===3&&i===2))P(e,'out',a+8*H+((i*3+d)%20)*6e4)});
   /* دوام الآن: يبدأ مع آخر وردية بدأت فعلاً في الموقع */
   emps.slice(1,5).forEach((e,i)=>{const w=sites[emps.indexOf(e)%2],b=w.sh.flatMap(x=>{const p=x.split(':');return [0,1].map(d=>day0-d*24*H+p[0]*H+p[1]*6e4)}).filter(x=>x<now-H).sort((x,y)=>y-x)[0],a=b+[-6,24,3,-2][i]*6e4;P(e,'in',a,i===2?{off:1,at:a+25*6e4}:{});if(i===3)P(e,'out',now-20*6e4)});
   const em=c=>(L[c]||[]).forEach(f=>f()),on=(c,f)=>{(L[c]=L[c]||[]).push(f);setTimeout(f);return()=>{L[c]=L[c].filter(x=>x!==f)}},w=ms=>new Promise(r=>setTimeout(r,ms));
@@ -104,6 +106,7 @@ function Demo(){
     keys:f=>on('k',()=>f(keys.slice())),
     async resetKey(k){k.id='';em('k')},
     mine:f=>on('a',()=>f(att.filter(r=>r.uid===me.uid))),
+    month:async()=>{await w(500);return att.filter(r=>r.uid===me.uid)},
     async add(r){await w(400);att.push(Object.assign({id:r.uid+'_'+r.ts,at:Date.now()},r));em('a')},
     range:(a,b,f)=>on('a',()=>f(att.filter(r=>r.ts>=a&&r.ts<b))),
     emps:async()=>emps.slice()}}
