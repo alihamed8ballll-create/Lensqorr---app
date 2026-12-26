@@ -1,0 +1,31 @@
+    /* ===== الحضور والانصراف: يُلصق داخل match /databases/{database}/documents ===== */
+    function atUser() { return get(/databases/$(database)/documents/users/$(request.auth.uid)).data; }
+    function atSup() { return request.auth != null && request.auth.token.email in ['ali@saif-app.local', 'ali.sup@saif-app.local', 'ahmad@saif-app.local', 'saad@saif-app.local']; }
+    function atStaff() { return atSup() || (request.auth != null && request.auth.token.email in ['pay@saif-app.local', 'admin@saif-app.local']); }
+    function atEmp() { return request.auth != null && atUser().role == 'emp' && atUser().approved == true; }
+    /* المواقع: يقرؤها كل موظف معتمد، ويعدلها المشرف */
+    match /attSites/{id} {
+      allow read: if atStaff() || atEmp();
+      allow create, update: if atSup() && request.resource.data.loc is latlng && request.resource.data.r is number && request.resource.data.r >= 30 && request.resource.data.r <= 1000;
+      allow delete: if atSup();
+    }
+    /* مفتاح البصمة: جوال واحد لكل موظف، ولا يتغير إلا بعد أن يصفّره المشرف */
+    match /attKeys/{uid} {
+      allow read: if atStaff() || (request.auth != null && request.auth.uid == uid);
+      allow create: if atEmp() && request.auth.uid == uid && request.resource.data.id != '' && request.resource.data.old == {};
+      allow update: if (atEmp() && request.auth.uid == uid && resource.data.id == '' && request.resource.data.id != '' && request.resource.data.old == resource.data.old)
+        || (atSup() && request.resource.data.id == '' && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['id', 'pk', 'old', 'by']));
+    }
+    /* الحركات: تُضاف فقط، ولا تُعدّل ولا تُحذف من أي حساب */
+    match /att/{id} {
+      allow read: if atStaff() || (request.auth != null && resource.data.uid == request.auth.uid);
+      allow create: if request.resource.data.at == request.time && request.resource.data.k in ['in', 'out'] && (
+        (atEmp() && request.resource.data.uid == request.auth.uid && id == request.auth.uid + '_' + string(request.resource.data.ts)
+          && request.resource.data.ts <= request.time.toMillis() + 600000
+          && !('man' in request.resource.data)
+          && request.resource.data.kid == get(/databases/$(database)/documents/attKeys/$(request.auth.uid)).data.id
+          && request.resource.data.n == atUser().n
+          && request.resource.data.loc.distance(get(/databases/$(database)/documents/attSites/$(request.resource.data.sid)).data.loc) <= get(/databases/$(database)/documents/attSites/$(request.resource.data.sid)).data.r + 40)
+        || (atSup() && request.resource.data.man == true && request.resource.data.byUid == request.auth.uid && request.resource.data.why.size() > 2)
+      );
+    }
