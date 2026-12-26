@@ -71,13 +71,13 @@ const topBar=()=>`<div class="note" role="note">${ATT.demo?t('نسخة عرض ب
 const nav=(L,c)=>`<nav class="tabs" aria-label="${t('الأقسام','Sections')}">${L.map(x=>`<button data-t="${x[0]}"${x[0]===c?' aria-current="page"':''}>${ic(x[1])}<span>${x[2]}</span></button>`).join('')}</nav>`;
 /* الصورة الشخصية نفسها المحفوظة على هذا الجوال من تطبيق الخدمات */
 const ava=()=>{let p='';try{p=localStorage.getItem('tk_av_'+me.u)||''}catch(e){}return `<span class="ava" aria-hidden="true">${/^data:image\//.test(p)?`<img src="${esc(p)}" alt="">`:esc([...String(me.n).trim()][0]||'')}</span>`};
-let etab='home';
+let etab='home',dn=0; /* dn: مؤقت علامة النجاح */
 const ETABS=()=>[['home','home',t('الرئيسية','Home')],['cal','cal',t('التقويم','Calendar')],['rep','rep',t('كشف الدوام','Timesheet')],['acc','me',t('حسابي','Account')]];
 function empView(){view='emp';const H1={cal:[t('التقويم','Calendar'),t('أيام دوامك خلال الشهر','Your work days this month')],rep:[t('كشف الدوام','Timesheet'),t('اعرضه أو اطبعه أو احفظه PDF','View it, print it or save it as PDF')],acc:[t('حسابي','Account'),'']}[etab];
  app.innerHTML=topBar()+(etab==='home'?`<main class="hm"><div class="arc dk"></div><div class="wrap"><section class="card me">${ava()}<div class="x"><b>${t('أهلاً ','Hello ')}${esc(String(me.n).split(' ')[0])}</b><button class="loc" id="loc"></button></div></section>
  <section class="pn"><div class="clk num" id="clk"></div><p class="dt" id="dt"></p><button class="fp" id="fp" disabled>${fpS}</button><p class="act" id="act"></p><p class="sub" id="sub" role="status"></p></section><section id="log"></section></div></main>`
  :`<main><section class="sh dk"><div class="wrap"><h1>${H1[0]}</h1><p>${H1[1]}</p></div></section><section class="sec wrap" id="bd"></section></main>`)+nav(ETABS(),etab);
- $$('[data-t]').forEach(b=>b.onclick=()=>{if(busy||etab===b.dataset.t)return;etab=b.dataset.t;scrollTo(0,0);empView()});
+ $$('[data-t]').forEach(b=>b.onclick=()=>{if(etab===b.dataset.t||(busy&&!dn))return;if(dn){clearTimeout(dn);dn=0;busy=false}etab=b.dataset.t;scrollTo(0,0);empView()});
  if(etab==='home'){$('#fp').onclick=punch;$('#loc').onclick=()=>{geo=null;locate(0)};clock();paint();paintLoc()}else epage()}
 function epage(){({cal:eCal,rep:eRep,acc:account}[etab]||(()=>{}))()}
 function clock(){const c=$('#clk');if(!c)return;const p=new Intl.DateTimeFormat(loc(),{...TZ,hour:'numeric',minute:'2-digit',hour12:true}).formatToParts(Date.now()),g=x=>(p.find(y=>y.type===x)||{}).value||'';
@@ -153,7 +153,7 @@ async function punch(){if(busy)return;snd('tap');
   try{await DB.add(r)}catch(e){if(e.code==='net'||e.code==='unavailable'){r.off=1;if(!setQ(l=>l.concat(r)))throw e;off=true}else throw e}
   await saifFree();snd('ok');try{navigator.vibrate&&navigator.vibrate(40)}catch(e){}
   b.classList.add('done');st(k==='in'?t(`تم تسجيل حضورك ${tm(r.ts)}`,`Checked in at ${tm(r.ts)}`):t(`تم تسجيل انصرافك ${tm(r.ts)}`,`Checked out at ${tm(r.ts)}`),off?t('محفوظ على جوالك، ويُرسل عند عودة الإنترنت','Saved on your phone. It will be sent when you are online'):esc(r.sn));log();
-  setTimeout(()=>{busy=false;paint()},2600)
+  dn=setTimeout(()=>{dn=0;busy=false;paint()},2600)
  }catch(e){console.error(e);await saifFree();snd('no');b.classList.remove('scan');busy=false;paint();toast(say(e))}}
 async function enroll(){if(!await DB.bio.can())return toast(t(...MSG['bio-no']));
  sheet(`<h2>${t('فعّل بصمتك على هذا الجوال','Set up your fingerprint on this phone')}</h2><p>${t('مرة واحدة فقط. بعدها يصير هذا الجوال هو جوالك المعتمد للحضور، ولا يمكن التسجيل من غيره.','Only once. This phone then becomes your approved attendance phone, and no other can be used.')}</p><p>${t('بصمتك تبقى داخل جوالك، ولا تصل للتطبيق ولا للمشرف.','Your fingerprint stays inside your phone. The app and your supervisor never receive it.')}</p><div class="err" id="er" role="alert"></div><div class="a"><button class="btn p" id="y">${ic('fp')}${t('تفعيل البصمة','Set up fingerprint')}</button><button class="btn" data-x>${t('لاحقاً','Later')}</button></div>`,r=>{$('#y',r).onclick=async()=>{const y=$('#y',r);y.disabled=true;$('#er',r).textContent='';try{const k=await DB.bio.enroll(me);await DB.setKey(k,devId()+'|'+devName(),key);LS.set('att_kid_'+me.uid,k.id);key=await DB.key();shut();snd('ok');if(etab==='acc')account();toast(t('تم تفعيل بصمتك. المس البصمة لتسجيل الحضور.','Fingerprint is ready. Touch it to check in.'));paint()}catch(e){console.error(e);y.disabled=false;snd('no');$('#er',r).textContent=say(e)}}})}
@@ -234,7 +234,7 @@ function login(m){view='login';app.innerHTML=`<div class="note" role="note">${AT
  $$('[data-d]').forEach(b=>b.onclick=()=>go(b.dataset.d));if(ATT.demo)return;
  $('#ey').onclick=e=>{const p=$('#p'),s=p.type==='password';p.type=s?'text':'password';e.currentTarget.setAttribute('aria-pressed',s)};
  $('#f').onsubmit=e=>{e.preventDefault();const u=$('#u').value.trim(),p=$('#p').value;if(!u||!p){$('#er').textContent=t('اكتب اسم المستخدم وكلمة المرور.','Enter your username and password.');return}go(u,p)}}
-function stop(){offs.forEach(f=>f());offs=[];repU&&repU();repU=null;rep=recs=keys=emps=sites=mine=geo=null;key=undefined;dbErr=busy=false;V.clear();tab='now';flt='on';etab='home';mon=dk(Date.now()).slice(0,7);sel='';Object.keys(MC).forEach(k=>delete MC[k])}
+function stop(){clearTimeout(dn);dn=0;offs.forEach(f=>f());offs=[];repU&&repU();repU=null;rep=recs=keys=emps=sites=mine=geo=null;key=undefined;dbErr=busy=false;V.clear();tab='now';flt='on';etab='home';mon=dk(Date.now()).slice(0,7);sel='';Object.keys(MC).forEach(k=>delete MC[k])}
 function start(){stop();const no=e=>{if(e.code==='permission-denied'){dbErr=true;view==='sup'?supPaint():view==='emp'&&(st(t('التسجيل غير متاح حالياً','Check-in is not available yet'),t('أبلغ المشرف: قاعدة بيانات الحضور لم تُجهّز بعد','Tell your supervisor: the attendance database is not ready')))}};
  if(me.role==='emp'){empView();const ck='att_c_'+me.uid,c=LS.get(ck,null);if(c){sites=c.s;mine=c.m;key=c.k}const sv=()=>{if(sites&&mine&&!ATT.demo)LS.set(ck,{s:sites.map(({id,n,lat,lng,r,sh,g})=>({id,n,lat,lng,r,sh,g})),m:mine.slice(-90).map(({uid,n,k,ts,at,sid,sn,off,man})=>({uid,n,k,ts,at,sid,sn,off,man})),k:key})};
   paint();offs.push(DB.sites(l=>{sites=l;sv();paintLoc();paint()},no),DB.mine(l=>{mine=l;sv();paint()},no));DB.key().then(k=>{key=k;sv();paint()},e=>{no(e);if(key===undefined&&!dbErr)toast(say(e))});locate();flush()}
