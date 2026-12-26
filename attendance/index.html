@@ -65,9 +65,9 @@ svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stro
 .pn{padding:22px 4px 26px;text-align:center}
 .clk{font-size:clamp(46px,14vw,60px);font-weight:600;line-height:1.15;display:flex;justify-content:center;align-items:baseline;gap:8px;color:var(--gold2)}
 .clk small{font-size:18px;font-weight:500;color:var(--mu)}.dt{font-size:14.5px;color:var(--mu)}
-.fp{position:relative;display:grid;place-items:center;width:188px;height:188px;margin:22px auto 16px;border-radius:50%;border:0;background:linear-gradient(165deg,#e3d0a8,#c2a676);color:#16140f;padding:0;transition:transform .2s var(--out),background-color .25s ease;box-shadow:0 14px 28px rgba(60,45,15,.26),0 0 0 9px var(--accSoft)}
+.fp{position:relative;display:grid;place-items:center;width:148px;height:148px;margin:22px auto 16px;border-radius:50%;border:0;background:linear-gradient(165deg,#e3d0a8,#c2a676);color:#16140f;padding:0;transition:transform .2s var(--out),background-color .25s ease;box-shadow:0 14px 28px rgba(60,45,15,.26),0 0 0 7px var(--accSoft)}
 .fp:active{transform:scale(.97)}.fp:disabled{opacity:.45;box-shadow:none}
-.fp svg{width:104px;height:104px;fill:none;stroke-width:1.15;stroke-linecap:round;stroke-linejoin:round;overflow:visible}
+.fp svg{width:82px;height:82px;fill:none;stroke-width:1.15;stroke-linecap:round;stroke-linejoin:round;overflow:visible}
 .fp .g path{stroke:rgba(22,20,15,.24)}.fp .f path{stroke:#16140f;stroke-dasharray:1;stroke-dashoffset:0;transition:stroke-dashoffset .5s var(--out)}
 .fp.scan .f path{animation:rdg 1.5s cubic-bezier(.77,0,.175,1) infinite alternate;animation-delay:calc(var(--i)*70ms)}
 @keyframes rdg{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
@@ -81,6 +81,7 @@ svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stro
 .day h2{font-size:16px;color:var(--gold2);margin-bottom:10px}.tri{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.tri>div+div{border-inline-start:1px solid var(--line);padding-inline-start:12px}.tri span{display:block;font-size:13px;color:var(--mu)}.tri b{display:block;font-size:16.5px;font-weight:600;color:var(--gold2)}.tgs{margin-top:8px}.day .tot{margin-top:10px}
 .tgs .tg.o{color:var(--ok);background:var(--okS)}.tgs .tg.n{color:var(--no);background:var(--noS)}
 .last{display:flex;align-items:center;gap:12px;margin-top:12px}.last svg{color:var(--gold)}.last span{display:block;font-size:13px;color:var(--mu)}.last b{display:block;font-size:15px;font-weight:600}
+.early{display:grid;place-items:center;width:56px;height:56px;margin:4px 0 12px;border-radius:50%;background:var(--accSoft);color:var(--gold)}.early svg{width:28px;height:28px}
 /* التقويم */
 .mb{display:flex;align-items:center;gap:10px;margin-bottom:12px}.mb h2{flex:1;text-align:center;font-size:18px;color:var(--gold2)}.ar{display:grid;place-items:center;width:46px;height:46px;border-radius:12px;border:1px solid var(--line2);background:var(--card);transition:transform .16s var(--out)}.ar:active{transform:scale(.96)}.ar:disabled{opacity:.35}
 .g7{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}.wd{margin-bottom:6px}.wd span{text-align:center;font-size:12px;color:var(--mu)}
@@ -108,14 +109,14 @@ svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stro
 .lst>.row:last-child{border-bottom:0}
 .row .x{flex:1;min-width:0}.row .x b{display:block;font-size:15px;font-weight:600;line-height:1.5;overflow-wrap:anywhere}.row .x span{display:block;font-size:13px;color:var(--mu);line-height:1.6}
 .row .e{text-align:end;font-size:14px;font-weight:600;white-space:nowrap}.row .e span{display:block;font-size:12.5px;font-weight:500;color:var(--mu)}
-.tg{display:inline-block!important;font-size:12.5px!important;font-weight:600;border-radius:5px;padding:0 7px;line-height:1.75!important;margin:3px 0 0;margin-inline-end:5px}
+.tg{display:inline-block!important;color:var(--mu);background:var(--accSoft);font-size:12.5px!important;font-weight:600;border-radius:5px;padding:0 7px;line-height:1.75!important;margin:3px 0 0;margin-inline-end:5px}
 .tg.w,.row .x .tg.w{color:var(--wait);background:var(--waitS)}.row .x .tg.o{color:var(--ok);background:var(--okS)}.row .x .tg.n{color:var(--no);background:var(--noS)}
 .emp{padding:30px 18px;text-align:center;color:var(--mu);font-size:14px}.emp b{display:block;color:var(--tx);font-size:15px;font-weight:600}
 .tot{color:var(--mu);font-size:14px;margin-top:2px}
 .ban{display:flex;gap:10px;align-items:flex-start;padding:12px 14px;border-radius:var(--r);background:var(--waitS);color:var(--wait);font-size:14px;font-weight:500;margin-bottom:16px}
 .ban.r{background:var(--noS);color:var(--no)}
 /* المشرف */
-.sh{background:var(--ink);color:var(--paper);padding:6px 16px 20px}.sh h1{font-size:24px;line-height:1.5}.sh p{color:rgba(243,238,232,.72);font-size:14px}
+section.sh{background:var(--ink);color:var(--paper);padding:6px 16px 20px}section.sh h1{font-size:24px;line-height:1.5}section.sh p{color:rgba(243,238,232,.72);font-size:14px}
 .chips{display:flex;gap:8px;overflow-x:auto;margin:0 -16px;padding:2px 16px 4px;scrollbar-width:none}.chips::-webkit-scrollbar{display:none}
 .chip{flex:none;min-height:44px;padding:6px 14px;border-radius:var(--rs);border:1px solid var(--line2);background:var(--card);font-size:14px;font-weight:600;transition:transform .16s var(--out)}
 .chip[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:var(--accInk)}
@@ -148,7 +149,7 @@ svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stro
 #egw{position:fixed;inset:0;z-index:2000;background:var(--ink);color:var(--paper);animation:vfIn .2s ease both}.egi{position:relative;height:170px}.egi .vf .stg{width:120px}
 #egw .vft{position:absolute;inset:calc(50% + 96px) 20px auto;text-align:center;font-size:15px;font-weight:500;color:rgba(243,238,232,.85)}.egi .vft{position:absolute;inset:auto 0 6px;text-align:center;color:var(--mu);font-size:13.5px}
 @keyframes vfIn{from{opacity:0}}
-@media(max-height:700px){.fp{width:164px;height:164px;margin:16px auto 12px}.fp svg{width:88px;height:88px}}
+@media(max-height:700px){.fp{width:132px;height:132px;margin:16px auto 12px}.fp svg{width:74px;height:74px}}
 @media(max-width:349px){.tabs button{font-size:11.5px}.sec{padding-inline:12px}.chips{margin:0 -12px;padding-inline:12px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{transition-duration:.01ms!important}.fp.scan .f path{animation:none}#egw{animation:none}}
 </style>
