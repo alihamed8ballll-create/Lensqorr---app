@@ -68,6 +68,8 @@ svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stro
 .fp{position:relative;display:grid;place-items:center;width:136px;height:136px;margin:20px auto 14px;border-radius:50%;border:1.5px solid var(--sand);background:var(--card);color:var(--gold);padding:0;transition:transform .2s var(--out),background-color .25s ease;box-shadow:0 0 0 6px var(--accSoft)}
 .fp:active{transform:scale(.97)}.fp:disabled{opacity:.45;box-shadow:none}
 .fp svg{width:70px;height:70px;fill:none;stroke-width:1.2;stroke-linecap:round;stroke-linejoin:round;overflow:visible}
+.fp .ring{position:absolute;inset:-17px;width:auto;height:auto;opacity:0;transition:opacity .25s ease}.fp.on{margin:32px auto 26px;box-shadow:none}.fp.on .ring{opacity:1}.ring circle{stroke-width:4;stroke-linecap:butt}.ring .t{stroke:var(--line2)}.ring .p{stroke:var(--gold)}.fp.full .ring .p{stroke:var(--ok)}
+.lft{font-size:25px;font-weight:700;line-height:1.4;color:var(--gold2)}.lft:empty{display:none}.lft:not(:empty)+.act{font-size:16px;font-weight:600}
 .fp .g path{stroke:currentColor;opacity:.28}.fp .f path{stroke:currentColor;stroke-dasharray:1;stroke-dashoffset:0;transition:stroke-dashoffset .5s var(--out)}
 .fp.scan .f path{animation:rdg 1.5s cubic-bezier(.77,0,.175,1) infinite alternate;animation-delay:calc(var(--i)*70ms)}
 @keyframes rdg{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}

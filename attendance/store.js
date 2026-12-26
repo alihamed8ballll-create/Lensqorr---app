@@ -85,11 +85,11 @@ function Cloud(){
 /* ===== نسخة العرض ===== */
 function Demo(){
   const H=36e5,now=Date.now(),day0=Math.floor((now+108e5)/864e5)*864e5-108e5,L={};let me=null;
-  const sites=[{id:'s1',n:'موقع العزيزية',lat:21.4015,lng:39.8720,r:150,sh:['07:00','15:00','23:00'],g:10},{id:'s2',n:'موقع الشوقية',lat:21.3790,lng:39.7930,r:200,sh:['07:00','19:00'],g:10}];
+  const sites=[{id:'s1',n:'موقع العزيزية',lat:21.4015,lng:39.8720,r:150,sh:['07:00','19:00'],g:10},{id:'s2',n:'موقع الشوقية',lat:21.3790,lng:39.7930,r:200,sh:['07:00','19:00'],g:10}];
   const emps=['ماجد العتيبي','فهد الزهراني','سلطان القرشي','عبدالله الحارثي','نورة السلمي','ياسر الغامدي','ريم الشهري'].map((n,i)=>({uid:'e'+i,u:'050000000'+i,n,site:sites[i%2].n}));
   let att=[],keys=emps.slice(0,6).map((e,i)=>({uid:e.uid,id:'k'+i,pk:'x',old:{},dev:'d'+(i===5?4:i),n:e.n,u:e.u}));
   const P=(e,k,ts,x)=>{const s=sites[emps.indexOf(e)%2];att.push(Object.assign({id:e.uid+'_'+ts,uid:e.uid,n:e.n,u:e.u,k,ts,at:ts+900,sid:s.id,sn:s.n,lat:s.lat+.0003,lng:s.lng-.0002,acc:12,dst:38,kid:'k0',sg:'x'},x))};
-  for(let d=1;d<50;d++)emps.forEach((e,i)=>{if((d+i)%7===0||i===6)return;const a=day0-d*24*H+7*H+((i*7+d*5)%23-9)*6e4;P(e,'in',a);if(!(d===3&&i===2))P(e,'out',a+8*H+((i*3+d)%20)*6e4)});
+  for(let d=1;d<50;d++)emps.forEach((e,i)=>{if((d+i)%7===0||i===6||(d===1&&i&&i<5))return;const a=day0-d*24*H+7*H+((i*7+d*5)%23-9)*6e4;P(e,'in',a);if(!(d===3&&i===2))P(e,'out',a+12*H+((i*3+d)%20-6)*6e4)});
   /* دوام الآن: يبدأ مع آخر وردية بدأت فعلاً في الموقع */
   emps.slice(1,5).forEach((e,i)=>{const w=sites[emps.indexOf(e)%2],b=w.sh.flatMap(x=>{const p=x.split(':');return [0,1].map(d=>day0-d*24*H+p[0]*H+p[1]*6e4)}).filter(x=>x<now-H).sort((x,y)=>y-x)[0],a=b+[-6,24,3,-2][i]*6e4;P(e,'in',a,i===2?{off:1,at:a+25*6e4}:{});if(i===3)P(e,'out',now-20*6e4)});
   const em=c=>(L[c]||[]).forEach(f=>f()),on=(c,f)=>{(L[c]=L[c]||[]).push(f);setTimeout(f);return()=>{L[c]=L[c].filter(x=>x!==f)}},w=ms=>new Promise(r=>setTimeout(r,ms));
