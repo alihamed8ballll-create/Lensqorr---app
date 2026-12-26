@@ -66,6 +66,10 @@ function Cloud(){
     delSite:id=>lim(F.deleteDoc(F.doc(db,'attSites',id)),30000,'net'),
     async key(){const d=await lim(F.getDoc(F.doc(db,'attKeys',me.uid)),20000,'net');return d.exists()?d.data():null},
     async setKey(k,dev,had){await lim(F.setDoc(F.doc(db,'attKeys',me.uid),{id:k.id,pk:k.pk,old:had&&had.old||{},dev,u:me.u,n:me.n,at:F.serverTimestamp()}),30000,'net')},
+    /* إجازات أسبوعية: مستند لكل موظف في كل شهر */
+    offs:(m,f,bad)=>sub(F.query(col('attOff'),F.where('m','>=',m)),f,bad),
+    myOffs:(f,bad)=>sub(F.query(col('attOff'),F.where('uid','==',me.uid)),f,bad),
+    saveOff:o=>lim(F.setDoc(F.doc(db,'attOff',o.uid+'_'+o.m),{...o,by:me.n,at:F.serverTimestamp()}),30000,'net'),
     keys:(f,bad)=>sub(col('attKeys'),l=>f(l.map(k=>Object.assign(k,{uid:k._id}))),bad),
     async resetKey(k){const old=Object.assign({},k.old);if(k.id)old[k.id]=k.pk;await lim(F.updateDoc(F.doc(db,'attKeys',k.uid),{id:'',pk:'',old,by:me.n}),30000,'net')},
     /* مساواة فقط على uid والشهر، فلا يحتاج فهرساً */
@@ -85,11 +89,14 @@ function Cloud(){
 /* ===== نسخة العرض ===== */
 function Demo(){
   const H=36e5,now=Date.now(),day0=Math.floor((now+108e5)/864e5)*864e5-108e5,L={};let me=null;
-  const sites=[{id:'s1',n:'موقع العزيزية',lat:21.4015,lng:39.8720,r:150,sh:['07:00','19:00'],g:10,rest:[5]},{id:'s2',n:'موقع الشوقية',lat:21.3790,lng:39.7930,r:200,sh:['07:00','19:00'],g:10,rest:[5]}];
+  const sites=[{id:'s1',n:'موقع العزيزية',lat:21.4015,lng:39.8720,r:150,sh:['07:00','19:00'],g:10},{id:'s2',n:'موقع الشوقية',lat:21.3790,lng:39.7930,r:200,sh:['07:00','19:00'],g:10}];
   const emps=['ماجد العتيبي','فهد الزهراني','سلطان القرشي','عبدالله الحارثي','نورة السلمي','ياسر الغامدي','ريم الشهري'].map((n,i)=>({uid:'e'+i,u:'050000000'+i,n,site:sites[i%2].n}));
   let att=[],keys=emps.slice(0,6).map((e,i)=>({uid:e.uid,id:'k'+i,pk:'x',old:{},dev:'d'+(i===5?4:i),n:e.n,u:e.u}));
   const P=(e,k,ts,x)=>{const s=sites[emps.indexOf(e)%2];att.push(Object.assign({id:e.uid+'_'+ts,uid:e.uid,n:e.n,u:e.u,k,ts,at:ts+900,sid:s.id,sn:s.n,lat:s.lat+.0003,lng:s.lng-.0002,acc:12,dst:38,kid:'k0',sg:'x'},x))};
-  for(let d=1;d<50;d++)emps.forEach((e,i)=>{if(new Date(day0-d*24*H+3*H).getUTCDay()===5||(d+i*4)%17===0||i===6||(d===1&&i&&i<5))return;const a=day0-d*24*H+7*H+((i*7+d*5)%23-9)*6e4;P(e,'in',a);if(!(d===3&&i===2))P(e,'out',a+12*H+((i*3+d)%20-6)*6e4)});
+  /* إجازة كل موظف يوم مختلف، وتتغير كل شهر. آخر موظفة لم تُحدد إجازتها بعد */
+  const offW=(i,m)=>(i+ +m.slice(5))%7,mo=ts=>monthOf(ts),off=[];
+  for(let q=0,m=mo(now);q<4;q++){emps.slice(0,6).forEach((e,i)=>{const d=[];for(let x=1;x<=new Date(Date.UTC(+m.slice(0,4),+m.slice(5),0)).getUTCDate();x++)if(new Date(m+'-'+String(x).padStart(2,'0')+'T00:00:00Z').getUTCDay()===offW(i,m))d.push(x);off.push({uid:e.uid,m,d})});m=mo(Date.parse(m+'-01T00:00:00+03:00')-1)}
+  for(let d=1;d<50;d++)emps.forEach((e,i)=>{const D0=day0-d*24*H;if(new Date(D0+3*H).getUTCDay()===offW(i,mo(D0))||(d+i*4)%17===0||i===6||(d===1&&i&&i<5))return;const a=day0-d*24*H+7*H+((i*7+d*5)%23-9)*6e4;P(e,'in',a);if(!(d===3&&i===2))P(e,'out',a+12*H+((i*3+d)%20-6)*6e4)});
   /* دوام الآن: يبدأ مع آخر وردية بدأت فعلاً في الموقع */
   emps.slice(1,5).forEach((e,i)=>{const w=sites[emps.indexOf(e)%2],b=w.sh.flatMap(x=>{const p=x.split(':');return [0,1].map(d=>day0-d*24*H+p[0]*H+p[1]*6e4)}).filter(x=>x<now-H).sort((x,y)=>y-x)[0],a=b+[-6,24,3,-2][i]*6e4;P(e,'in',a,i===2?{off:1,at:a+25*6e4}:{});if(i===3)P(e,'out',now-20*6e4)});
   const em=c=>(L[c]||[]).forEach(f=>f()),on=(c,f)=>{(L[c]=L[c]||[]).push(f);setTimeout(f);return()=>{L[c]=L[c].filter(x=>x!==f)}},w=ms=>new Promise(r=>setTimeout(r,ms));
@@ -103,6 +110,8 @@ function Demo(){
     async delSite(id){sites.splice(sites.findIndex(x=>x.id===id),1);em('s')},
     async key(){return keys.find(k=>k.uid===me.uid&&k.id==='demo')||null},
     async setKey(k,dev){keys=keys.filter(x=>x.uid!==me.uid).concat({uid:me.uid,id:k.id,pk:k.pk,old:{},dev,n:me.n,u:me.u});em('k')},
+    offs:(m,f)=>on('o',()=>f(off.filter(o=>o.m>=m))),myOffs:f=>on('o',()=>f(off.filter(o=>o.uid===me.uid))),
+    async saveOff(o){await w(300);const i=off.findIndex(x=>x.uid===o.uid&&x.m===o.m);i<0?off.push(o):off[i]=o;em('o')},
     keys:f=>on('k',()=>f(keys.slice())),
     async resetKey(k){k.id='';em('k')},
     mine:f=>on('a',()=>f(att.filter(r=>r.uid===me.uid))),

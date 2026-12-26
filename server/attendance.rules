@@ -16,6 +16,12 @@
       allow update: if (atEmp() && request.auth.uid == uid && resource.data.id == '' && request.resource.data.id != '' && request.resource.data.old == resource.data.old)
         || (atSup() && request.resource.data.id == '' && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['id', 'pk', 'old', 'by']));
     }
+    /* الإجازة الأسبوعية: مستند لكل موظف في كل شهر، يحددها المشرف ويقرأ الموظف إجازته فقط */
+    match /attOff/{id} {
+      allow read: if atStaff() || (request.auth != null && resource.data.uid == request.auth.uid);
+      allow create, update: if atSup() && id == request.resource.data.uid + '_' + request.resource.data.m && request.resource.data.m.matches('20[0-9][0-9]-[01][0-9]')
+        && request.resource.data.d is list && request.resource.data.d.size() <= 31 && request.resource.data.at == request.time;
+    }
     /* الحركات: تُضاف فقط، ولا تُعدّل ولا تُحذف من أي حساب */
     match /att/{id} {
       allow read: if atStaff() || (request.auth != null && resource.data.uid == request.auth.uid);
