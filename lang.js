@@ -87,6 +87,13 @@ var K='saif_lang',D={},RAW=`
 بيانات الراتب = Salary details
 راتب شهر = Salary month
 المبلغ المودع (ريال) = Amount deposited (SAR)
+الراتب في النظام الموحد (ريال) = Salary in the unified system (SAR)
+مبلغ النقص = Shortage amount
+اكتب الراتب والمبلغ المودع ويُحسب النقص تلقائياً. = Enter the salary and the deposit, and the shortage is calculated for you.
+هذا المبلغ المتبقي ليكتمل راتبك. = This is what remains to complete your salary.
+المبلغ المودع يغطي الراتب كاملاً، ولا يوجد نقص. = The deposit covers the full salary. There is no shortage.
+المبلغ المودع يغطي الراتب كاملاً، ولا يوجد نقص لرفعه = The deposit covers the full salary, so there is no shortage to submit
+اكتب راتبك في النظام الموحد بالأرقام = Enter your unified system salary in digits
 غياب بعذر (عدد الأيام) = Excused absence (days)
 غياب بدون عذر (عدد الأيام) = Unexcused absence (days)
 اكتب 0 إذا لا يوجد = Enter 0 if none
