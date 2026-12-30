@@ -559,7 +559,10 @@ var K='saif_lang',D={},RAW=`
 إحداثيات الموقع الجديد = New site coordinates
 تحديد موقعي الآن = Use my current location
 جارٍ تحديد الموقع… = Getting your location…
-الإحداثيات رقمان بينهما فاصلة. استخدم زر تحديد الموقع وأنت في الموقع نفسه. = Coordinates are two numbers separated by a comma. Use the location button while you are at that site.
+اكتبها أو الصقها من الخرائط: رقمان بينهما فاصلة. = Type it or paste it from Maps: two numbers separated by a comma.
+اكتب إحداثيات الموقع الجديد = Enter the new site coordinates
+تأكد أن الدبوس على المكان الصحيح. = Check that the pin is on the right place.
+فتح الموقع في خرائط Google = Open in Google Maps
 اسم ممثل العميل طالب النقل = Client representative requesting the move
 وقت استلام التوجيه = Time the instruction was received
 رقم العداد وقت الانطلاق (كم) = Odometer at departure (km)
