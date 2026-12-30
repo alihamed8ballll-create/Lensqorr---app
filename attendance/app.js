@@ -9,7 +9,7 @@ const F=(ts,o)=>new Intl.DateTimeFormat(loc(),Object.assign({},TZ,o)).format(ts)
 const tm=ts=>F(ts,{hour:'numeric',minute:'2-digit',hour12:true}),dy=ts=>F(ts,lang==='en'?{weekday:'short',day:'numeric',month:'short'}:{weekday:'long',day:'numeric',month:'long'}),dk=ts=>new Date(ts+3*H).toISOString().slice(0,10),d0=ts=>Date.parse(dk(ts)+'T00:00:00+03:00');
 const dur=ms=>{const m=Math.max(0,Math.floor(ms/MIN)),h=Math.floor(m/60),r=m%60;return h?t(`${N(h)} س${r?` و${N(r)} د`:''}`,`${h}h${r?` ${r}m`:''}`):t(`${N(r)} د`,`${r}m`)};
 const mt=m=>m>=1000?t(N(m/1000)+' كم',Math.round(m/1000)+' km'):t(N(m)+' متر',Math.round(m)+' m');
-const IC={fp:['M12 10a2 2 0 0 0-2 2c0 1.02-.1 2.51-.26 4','M14 13.12c0 2.38 0 6.38-1 8.88','M17.29 21.02c.12-.6.43-2.3.5-3.02','M2 12a10 10 0 0 1 18-6','M2 16h.01','M21.8 16c.2-2 .131-5.354 0-6','M5 19.5C5.5 18 6 15 6 12a6 6 0 0 1 .34-2','M8.65 22c.21-.66.45-1.32.57-2','M9 6.8a6 6 0 0 1 9 5.2v2'],
+const IC={flip:['M4 9a8 8 0 0 1 14-3l2 2','M20 4v4h-4','M20 15a8 8 0 0 1-14 3l-2-2','M4 20v-4h4'],fp:['M12 10a2 2 0 0 0-2 2c0 1.02-.1 2.51-.26 4','M14 13.12c0 2.38 0 6.38-1 8.88','M17.29 21.02c.12-.6.43-2.3.5-3.02','M2 12a10 10 0 0 1 18-6','M2 16h.01','M21.8 16c.2-2 .131-5.354 0-6','M5 19.5C5.5 18 6 15 6 12a6 6 0 0 1 .34-2','M8.65 22c.21-.66.45-1.32.57-2','M9 6.8a6 6 0 0 1 9 5.2v2'],
  menu:['M4 7h16M4 12h16M4 17h10'],pin:['M12 21s7-6.2 7-11.5A7 7 0 0 0 5 9.500C5 14.800 12 21 12 21z','M12 12a2.500 2.500 0 1 0 0-5 2.500 2.500 0 0 0 0 5z'],cam:['M4 8h3.500L9 5.500h6L16.500 8H20v11H4z','M12 16.500a3.200 3.200 0 1 0 0-6.400 3.200 3.200 0 0 0 0 6.400z'],face:['M4 8V5.500A1.500 1.500 0 0 1 5.500 4H8','M16 4h2.500A1.500 1.500 0 0 1 20 5.500V8','M20 16v2.500a1.500 1.500 0 0 1-1.500 1.500H16','M8 20H5.500A1.500 1.500 0 0 1 4 18.500V16','M9 9v1.400','M15 9v1.400','M12.200 9v3.400h-1','M9 15.200c1.700 1.500 4.300 1.500 6 0'],ppl:['M9 11.500a3.500 3.500 0 1 0 0-7 3.500 3.500 0 0 0 0 7z','M2.500 19.500c.6-3.300 3.100-5 6.500-5s5.900 1.700 6.500 5','M15.500 4.800a3.500 3.500 0 0 1 0 6.400','M18 14.900c1.900.7 3.100 2.200 3.500 4.600'],home:['M4 11l8-7 8 7v8a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1z','M10 20v-6h4v6'],cal:['M5 6h14v14H5z','M5 10.500h14M9 3.500V7M15 3.500V7'],me:['M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8z','M4.500 20.500c.8-4 3.800-6 7.500-6s6.700 2 7.500 6'],prt:['M7 8V3.500h10V8','M7 17H4.500V8h15v9H17','M7 14h10v6.500H7z'],nx:['M9 5l7 7-7 7'],pv:['M15 5l-7 7 7 7'],now:['M12 7v5l3 2','M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z'],rep:['M7 3h7l4 4v14H7z','M10 12h5M10 16h5'],tel:['M8 3h8v18H8z','M11 18h2'],plus:['M12 5v14M5 12h14'],eye:['M2 12s3.600-6.500 10-6.500S22 12 22 12s-3.600 6.500-10 6.500S2 12 2 12z','M12 14.800a2.800 2.800 0 1 0 0-5.600 2.800 2.800 0 0 0 0 5.600z'],warn:['M12 4l9 16H3z','M12 10v4M12 17v.01'],dl:['M12 4v11M7.500 11L12 15.500 16.500 11M5 20h14'],out:['M12 3v8M6.400 6.600a8 8 0 1 0 11.200 0']};
 const ic=n=>`<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${IC[n].map(d=>`<path d="${d}"/>`).join('')}</svg>`;
 
@@ -91,38 +91,56 @@ function crop(m){const Z=480,base=Z/Math.min(m.width,m.height);sheet(`<h2>${t('�
 let etab='home',dn=0; /* dn: مؤقت علامة النجاح */
 const ETABS=()=>[['home','home',t('الرئيسية','Home')],['cal','cal',t('التقويم','Calendar')],['rep','rep',t('كشف الدوام','Timesheet')],['acc','me',t('حسابي','Account')]];
 function empView(){view='emp';const H1={cal:[t('التقويم','Calendar'),t('أيام دوامك خلال الشهر','Your work days this month')],rep:[t('كشف الدوام','Timesheet'),t('اعرضه أو اطبعه أو احفظه PDF','View it, print it or save it as PDF')],acc:[t('حسابي','Account'),'']}[etab];
- app.innerHTML=topBar()+(etab==='home'?`<main class="hm"><section class="hero dk"><div class="wrap"><div class="me">${ava()}<div class="x"><h1>${t('أهلاً ','Hello ')}${esc(String(me.n).split(' ')[0])}</h1><button class="loc" id="loc"></button></div></div>
- <div class="now"><div class="clk num" id="clk"></div><p class="dt" id="dt"></p></div>
- <div class="bar" id="bar" aria-hidden="true"></div><p class="lft num" id="lft"></p>
+ app.innerHTML=topBar()+(etab==='home'?`<main class="hm"><section class="hero dk"><div class="wrap"><div class="now"><h1 class="clk num" id="clk"></h1><p class="dt" id="dt"></p></div>
+ <div class="lan" aria-hidden="true"></div><div class="wc" id="wc"><div class="wcf" id="wf"><div class="wch"><div><b id="cs" role="status"></b><span id="cu"></span></div><i><img src="eagle.svg" alt=""></i></div>
+ <div class="wcw">${ava()}<div class="x"><b>${esc(me.n)}</b>${me.title?`<span>${esc(me.title)}</span>`:''}${me.site?`<span>${esc(me.site)}</span>`:''}</div></div>
+ <div class="wct num" id="lft"></div><div class="bar" id="bar" aria-hidden="true"></div>
+ <div class="wcb"><button class="loc" id="loc"></button><button class="flp" data-f>${ic('flip')}${t('ظهر البطاقة','Back')}</button></div></div>
+ <div class="wcf bk2" id="wb" inert></div></div>
  <button class="fp" id="fp" disabled><span class="fpi" id="fpi">${fpS()}</span><span class="fpt"><b id="act"></b><small id="how"></small></span></button><p class="sub" id="sub" role="status"></p></div></section>
  <div class="wrap"><section id="log"></section><div class="mth"><span>${t('طريقة التسجيل','Check-in method')}</span>${waySeg()}</div></div></main>`
  :`<main><section class="sh dk"><div class="wrap"><h1>${H1[0]}</h1><p>${H1[1]}</p></div></section><section class="sec wrap" id="bd"></section></main>`)+nav(ETABS(),etab);
  $$('[data-t]').forEach(b=>b.onclick=()=>{if(etab===b.dataset.t||(busy&&!dn))return;if(dn){clearTimeout(dn);dn=0;busy=false}etab=b.dataset.t;scrollTo(0,0);empView()});
- avaOn();if(etab==='home'){$('#fp').onclick=punch;wayOn(app,()=>{const w=way();$('#fpi').innerHTML=fpS();how();$$('[data-way]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.way===w))});$('#loc').onclick=()=>{geo=null;locate(0)};how();clock();paint();paintLoc()}else epage()}
+ avaOn();if(etab==='home'){$('#fp').onclick=punch;wayOn(app,()=>{const w=way();$('#fpi').innerHTML=fpS();how();$$('[data-way]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.way===w))});$('#loc').onclick=()=>{geo=null;locate(0)};flipOn();how();clock();paint();paintLoc()}else epage()}
 function epage(){({cal:eCal,rep:eRep,acc:account}[etab]||(()=>{}))()}
 function clock(){const c=$('#clk');if(!c)return;const p=new Intl.DateTimeFormat(loc(),{...TZ,hour:'numeric',minute:'2-digit',hour12:true}).formatToParts(Date.now()),g=x=>(p.find(y=>y.type===x)||{}).value||'';
- const h=`<span dir="ltr">${g('hour')}:${g('minute')}</span><small>${g('dayPeriod')}</small>`;if(c.innerHTML!==h)c.innerHTML=h;$('#dt').textContent=dy(Date.now());const s=!busy&&mine&&cur();ring();}
-/* شريط الوردية: ١٢ جزءاً، كل جزء ساعة، ومعه الباقي من الدوام */
-let hrK='';
-function ring(){const b=$('#fp'),g=$('#bar'),l=$('#lft');if(!g)return;const s=!busy&&mine&&cur(),on=!!(s&&s.live);if(busy)return;
- b.classList.toggle('on',on);g.hidden=!on;
- if(!on){const L=all().slice().sort((x,y)=>eff(y)-eff(x))[0],w=(near()||{}).s||(sites||[]).find(x=>L&&x.id===L.sid),tx=w&&(w.sh||[]).length?t('الورديات تبدأ ','Shifts start at ')+w.sh.map(h12).join(t(' و',' and ')):'';if(l.textContent!==tx)l.textContent=tx;l.className='lft num q';hrK='';return}
- const rem=left(s),el=Math.min(12,(Date.now()-s.ts)/H),tx=rem>0?t(`باقي ${dur(rem)}`,`${dur(rem)} left`):t('أكملت ١٢ ساعة','12 hours complete');
- g.classList.toggle('full',rem<=0);l.className='lft num';if(l.textContent!==tx||!g.firstChild){l.textContent=tx;g.innerHTML='<div class="sg12">'+Array.from({length:12},(_,i)=>`<i><u style="transform:scaleX(${Math.max(0,Math.min(1,el-i)).toFixed(2)})"></u></i>`).join('')+`</div><div class="sgt num"><span>${tm(s.ts)}</span><span>${tm(s.ts+DAY)}</span></div>`}
- const h=Math.floor((Date.now()-s.ts)/H),k=s.ts+'|'+h;if(hrK&&hrK!==k&&hrK.startsWith(s.ts+'|')&&h<=12&&!document.hidden){snd('tap');toast(h===12?t('أكملت ١٢ ساعة. لا تنسَ تسجيل انصرافك.','12 hours complete. Remember to check out.'):t(`مرّت ساعة. باقي على دوامك ${dur((12-h)*H)}.`,`Another hour done. ${dur((12-h)*H)} left.`))}hrK=k}
+ const h=`<span dir="ltr">${g('hour')}:${g('minute')}</span><small>${g('dayPeriod')}</small>`;if(c.innerHTML!==h)c.innerHTML=h;$('#dt').textContent=dy(Date.now());ring();}
+/* بطاقة العمل: لونها وعنوانها من حالة الموظف الآن، و١٢ خانة ثابتة، كل خانة ساعة */
+let hrK='',flipd=false;
+function cardS(){const n=Date.now(),s=mine&&cur(),L=all().slice().sort((x,y)=>eff(y)-eff(x))[0],w=(near()||{}).s||(sites||[]).find(x=>L&&x.id===L.sid),o=OFF.get(me.uid+'_'+dk(n).slice(0,7)),hr=w&&(w.sh||[]).length?t('وردية ١٢ ساعة','12-hour shift'):'';
+ if(!mine)return {c:'wait',h:t('جارٍ التجهيز…','Getting ready…'),u:'',T:[],p:0};
+ if(s&&s.live){const r=left(s);return {c:s.late?'late':'on',s,h:t('على رأس العمل','On duty'),u:s.late?t(`متأخر ${dur(s.late*MIN)}`,`Late ${dur(s.late*MIN)}`):t('وردية ١٢ ساعة','12-hour shift'),T:[[t('حضرت','In'),tm(s.ts)],[t('تخلص','Ends'),tm(s.ts+DAY)],r>0?[t('الباقي','Left'),dur(r)]:[t('الدوام','Shift'),t('اكتمل','Complete')]],p:Math.min(12,(n-s.ts)/H)}}
+ if(s&&s.i&&s.o&&n-eff(s.o)<8*H)return {c:'done',h:t('انصرفت','Checked out'),u:t('وردية ١٢ ساعة','12-hour shift'),T:[[t('حضرت','In'),tm(s.ts)],[t('انصرفت','Out'),tm(eff(s.o))],[t('المدة','Worked'),dur(s.ms)]],p:Math.min(12,s.ms/H)};
+ if(o&&o.includes(+dk(n).slice(8)))return {c:'rest',h:t('يوم راحتك','Your day off'),u:WOFF(),T:[],p:0};
+ const k=w&&skew(w.id,n);if(!k)return {c:'wait',h:t('بانتظار الحضور','Waiting for check-in'),u:hr,T:[],p:0};
+ /* الوردية القادمة، أو التي بدأت قبل أقل من ٤ ساعات */
+ const d=k.d<240?k.d:Math.max(...w.sh.map(x=>{const q=x.split(':'),z=new Date(n+3*H);return (z.getUTCHours()*60+z.getUTCMinutes()-(+q[0]*60+ +q[1])+1440)%1440-1440})),b=Math.floor(n/MIN)*MIN-d*MIN;
+ return {c:'wait',h:t('بانتظار الحضور','Waiting for check-in'),u:hr,T:[[t('تبدأ','Starts'),tm(b)],[t('تنتهي','Ends'),tm(b+DAY)],d<0?[t('باقي عليها','Starts in'),dur(-d*MIN)]:[t('بدأت قبل','Started'),d?dur(d*MIN):t('الآن','now')]],p:0}}
+function ring(f){const g=$('#bar'),c=$('#wc');if(!g||(busy&&!f))return;const z=cardS(),k='wc '+z.c+(flipd?' fl':''),set=(q,h)=>{const e=$(q);if(e._h!==h){e._h=h;e.innerHTML=h}};
+ if(c.className!==k)c.className=k;$('#fp').classList.toggle('on',!f&&!!z.s);
+ set('#cs',z.h);set('#cu',esc(z.u));set('#lft',z.T.map(x=>`<div><span>${x[0]}</span><b>${x[1]}</b></div>`).join(''));
+ set('#bar',Array.from({length:12},(_,i)=>`<i><u style="transform:scaleX(${Math.max(0,Math.min(1,z.p-i)).toFixed(2)})"></u></i>`).join(''));
+ const s=z.s;if(!s){hrK='';return}
+ const h=Math.floor((Date.now()-s.ts)/H),q=s.ts+'|'+h;if(hrK&&hrK!==q&&hrK.startsWith(s.ts+'|')&&h<=12&&!document.hidden){snd('tap');toast(h===12?t('أكملت ١٢ ساعة. لا تنسَ تسجيل انصرافك.','12 hours complete. Remember to check out.'):t(`مرّت ساعة. باقي على دوامك ${dur(left(s))}.`,`Another hour done. ${dur(left(s))} left.`))}hrK=q}
+/* ظهر البطاقة: الأسبوع الحالي وملخص الشهر والراحة القادمة */
+function rear(){const b=$('#wb');if(!b)return;const n=Date.now(),td=dk(n),a=d0(n)-new Date(td+'T00:00:00Z').getUTCDay()*24*H,A=sessions(all()),W=cut(A,a,a+7*24*H,me.uid),M=mine&&cut(A,m0(td.slice(0,7)),d0(n)+24*H,me.uid),z=M&&sum(M),off=d=>{const o=OFF.get(me.uid+'_'+d.slice(0,7));return !!o&&o.includes(+d.slice(8))};
+ let nx='';for(let i=1;i<32&&!nx;i++){const d=n+i*24*H;if(off(dk(d)))nx=dy(d)}
+ const D=(lang==='en'?['Sun','Mon','Tue','Wed','Thu','Fri','Sat']:['أحد','اثنين','ثلاثاء','أربعاء','خميس','جمعة','سبت']).map((x,i)=>{const d=dk(a+i*24*H),S=W.filter(s=>dk(s.ts)===d),k=S.length?S.some(s=>s.miss||s.late)?'w':'o':W.ab.has(d)?'n':off(d)?'v':'',T={o:['✓',t('حضور','Worked')],w:['!',t('تأخير أو بدون انصراف','Late or no check-out')],n:['✕',ABS()],v:[t('راحة','Off'),WOFF()],'':['–',t('لا يوجد','None')]}[k];return `<li class="${k}${d===td?' td':''}"><b aria-hidden="true">${T[0]}</b><span>${x}</span><em class="vh">${T[1]}</em></li>`}).join('');
+ const R=(x,y,c)=>`<div><dt>${x}</dt><dd class="num ${c||''}">${y}</dd></div>`,h=`<h2>${t('أسبوعك','Your week')}</h2><ul class="wk">${D}</ul><dl>${z?R(t('دوام هذا الشهر','Days this month'),t(`${N(z.d)} يوم`,`${z.d}`))+R(t('ساعات العمل','Hours worked'),dur(z.h))+R(t('التأخير','Late'),z.lt?`${t(z.lt===1?'مرة':z.lt===2?'مرتان':`${N(z.lt)} ${z.lt<11?'مرات':'مرة'}`,`${z.lt}×`)}${t('، ',', ')}${dur(z.lm*MIN)}`:t('لا يوجد','None'),z.lt?'w':''):''}${R(t('الراحة القادمة','Next day off'),nx||t('لم يحددها المشرف','Not set yet'),nx?'v':'')}</dl><button class="flp" data-f>${ic('flip')}${t('وجه البطاقة','Front')}</button>`;
+ if(b._h===h)return;b._h=h;b.innerHTML=h;$('[data-f]',b).onclick=flip}
+function flip(){flipd=!flipd;rear();snd('tap');const c=$('#wc'),f=$('#wf'),b=$('#wb');c.classList.toggle('fl',flipd);f.inert=flipd;b.inert=!flipd;$('[data-f]',flipd?b:f).focus({preventScroll:true})}
+function flipOn(){const c=$('#wc');flipd=false;$('[data-f]',c).onclick=flip;let x=null,y=0;c.addEventListener('touchstart',e=>{x=e.touches.length===1?e.touches[0].clientX:null;y=e.touches[0].clientY},{passive:true});c.addEventListener('touchend',e=>{if(x===null)return;const q=e.changedTouches[0],dx=q.clientX-x;if(Math.abs(dx)>50&&Math.abs(dx)>2*Math.abs(q.clientY-y))flip();x=null},{passive:true})}
 function paint(){if(view!=='emp'||busy)return;if(etab!=='home'){if(etab!=='acc')epage();return}const b=$('#fp'),s=mine&&cur(),out=s&&s.live;
  if(!mine||key===undefined){b.disabled=true;$('#act').textContent=t('جارٍ التجهيز…','Getting ready…');$('#sub').textContent=''}
- else{b.disabled=false;b.className='fp';$('#act').textContent=out?t('تسجيل الانصراف','Check out'):t('تسجيل الحضور','Check in');$('#sub').textContent=out?t('أنت في الدوام الآن، ','You are on duty, ')+(s.i?s.i.sn:''):s&&s.o&&Date.now()-eff(s.o)<12*H?t(`آخر انصراف ${tm(eff(s.o))}`,`Last check-out ${tm(eff(s.o))}`):''}
- ring();log()}
-function log(){const g=$('#log');if(!g)return;const q=Q(),S=sessions(all()).reverse();
+ else{b.disabled=false;b.className='fp';$('#act').textContent=out?t('تسجيل الانصراف','Check out'):t('تسجيل الحضور','Check in');$('#sub').textContent=''}
+ ring();rear();log()}
+function log(){const g=$('#log');if(!g)return;const q=Q();
  const wait=q.filter(r=>!r.bad).length,bad=q.filter(r=>r.bad);
  g.innerHTML=(wait?`<div class="ban">${ic('warn')}<span>${t(`${N(wait)} حركة محفوظة على جوالك، وتُرسل تلقائياً عند عودة الإنترنت. لا تحذف التطبيق.`,`${wait} saved on your phone. Sent automatically when you are online. Do not delete the app.`)}</span></div>`:'')
  +(bad.length?`<div class="ban r">${ic('warn')}<span>${t(`لم تُقبل حركة ${tm(bad[0].ts)} يوم ${dy(bad[0].ts)}. أبلغ المشرف ليسجلها يدوياً.`,`The ${tm(bad[0].ts)} record on ${dy(bad[0].ts)} was refused. Ask your supervisor to add it.`)}</span></div>`:'')
- +(mine===null?saifEagleBox(t('جارٍ التحميل…','Loading…')):today(S))}
-function today(S){const a=d0(Date.now()),T=S.filter(s=>s.live||s.ts>=a||(s.o&&eff(s.o)>=a)),l=all().slice().sort((x,y)=>eff(y)-eff(x))[0],c=T[0];
- const stp=(k,on,ti,v,x)=>`<li class="${k}${on?' ok':''}"><span>${ti}</span><b class="num">${v}</b>${x?`<small>${x}</small>`:''}</li>`;
- return `<h2 class="hh2">${t('دوام اليوم','Today')}</h2><ol class="stp">${stp('i',c&&c.i,t('الحضور','In'),c&&c.i?tm(c.ts):t('لم تسجّل بعد','Not yet'),c&&c.i?esc(c.i.sn):'')}${stp('o',c&&c.o,t('الانصراف','Out'),c&&c.o?tm(eff(c.o)):c&&c.live?t(`المتوقع ${tm(c.ts+DAY)}`,`Expected ${tm(c.ts+DAY)}`):'—',c&&c.ms?t('مدة الدوام ','Worked ')+dur(c.ms):'')}</ol>${c&&tags(c)?`<div class="tgs">${tags(c)}</div>`:''}`
- +`<p class="lst1">${ic('now')}<span>${t('آخر تسجيل: ','Last record: ')}<b>${l?`${l.k==='in'?t('حضور','In'):t('انصراف','Out')}${t('، ',', ')}${dy(eff(l))} ${tm(eff(l))}`:t('لا يوجد بعد','None yet')}</b></span></p>`}
+ +(mine===null?saifEagleBox(t('جارٍ التحميل…','Loading…')):last())}
+function last(){const l=all().slice().sort((x,y)=>eff(y)-eff(x))[0];
+ return `<p class="lst1">${ic('now')}<span>${t('آخر تسجيل: ','Last record: ')}<b>${l?`${l.k==='in'?t('حضور','In'):t('انصراف','Out')}${t('، ',', ')}${dy(eff(l))} ${tm(eff(l))}`:t('لا يوجد بعد','None yet')}</b></span></p>`}
 /* إجازات كل موظف لكل شهر كما حددها المشرف: uid_شهر ← أرقام الأيام */
 const OFF=new Map(),offIn=l=>l.forEach(o=>OFF.set(o.uid+'_'+o.m,o.d||[]));
 /* دوامات الفترة، ومعها أيام الغياب: يوم انتهى بلا حضور، وليس إجازة أسبوعية، وبعد أول تسجيل للموظف (نرجع ٣١ يوماً لمعرفته).
@@ -192,7 +210,7 @@ async function punch(){if(busy)return;snd('tap');
   saifBusy(k==='in'?t('جارٍ تسجيل حضورك…','Checking you in…'):t('جارٍ تسجيل انصرافك…','Checking you out…'));let off=false;
   try{await DB.add(r)}catch(e){if(e.code==='net'||e.code==='unavailable'){r.off=1;if(!setQ(l=>l.concat(r)))throw e;off=true}else throw e}
   await saifFree();snd('ok');try{navigator.vibrate&&navigator.vibrate(40)}catch(e){}
-  b.classList.add('done');st(k==='in'?t(`تم تسجيل حضورك ${tm(r.ts)}`,`Checked in at ${tm(r.ts)}`):t(`تم تسجيل انصرافك ${tm(r.ts)}`,`Checked out at ${tm(r.ts)}`),off?t('محفوظ على جوالك، ويُرسل عند عودة الإنترنت','Saved on your phone. It will be sent when you are online'):esc(r.sn));log();
+  b.classList.add('done');st(k==='in'?t(`تم تسجيل حضورك ${tm(r.ts)}`,`Checked in at ${tm(r.ts)}`):t(`تم تسجيل انصرافك ${tm(r.ts)}`,`Checked out at ${tm(r.ts)}`),off?t('محفوظ على جوالك، ويُرسل عند عودة الإنترنت','Saved on your phone. It will be sent when you are online'):esc(r.sn));log();ring(1);rear();
   dn=setTimeout(()=>{dn=0;busy=false;paint()},2600)
  }catch(e){console.error(e);await saifFree();snd('no');b.classList.remove('scan');busy=false;paint();toast(say(e))}}
 async function enroll(){if(!await DB.bio.can())return toast(t(...MSG['bio-no']));
