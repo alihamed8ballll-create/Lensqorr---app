@@ -468,8 +468,6 @@ var K='saif_lang',D={},RAW=`
 الاطلاع على جميع الأقسام والمستندات = View all sections and documents
 طلباتك وقراراتها وطلب جديد = Your requests, decisions and new requests
 تعاميم وتنبيهات الإدارة للجميع = Management notices for everyone
-تطبيق Availo = Availo app
-برنامج البصمة = Attendance app
 تسجيل الحضور والانصراف = Clock in and out
 سجّل دوامك وشاهد كشف ساعاتك = Clock in and see your hours
 الحضور والانصراف = Attendance
