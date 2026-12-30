@@ -559,9 +559,14 @@ var K='saif_lang',D={},RAW=`
 إحداثيات الموقع الجديد = New site coordinates
 تحديد موقعي الآن = Use my current location
 جارٍ تحديد الموقع… = Getting your location…
-اكتبها أو الصقها من الخرائط: رقمان بينهما فاصلة. = Type it or paste it from Maps: two numbers separated by a comma.
-اكتب إحداثيات الموقع الجديد = Enter the new site coordinates
 تأكد أن الدبوس على المكان الصحيح. = Check that the pin is on the right place.
+اختيار الموقع من الخريطة = Choose the site on the map
+اضغط على المكان في الخريطة وتنكتب الإحداثيات تلقائياً، أو اكتبها بنفسك. = Tap the place on the map to fill the coordinates automatically, or type them yourself.
+تنكتب تلقائياً من الخريطة = Filled in from the map
+اختيار الموقع الجديد = Choose the new site
+حرّك الخريطة، ثم اضغط على المكان لوضع الدبوس. = Move the map, then tap the place to drop a pin.
+اعتماد الموقع = Use this location
+موقعي = My location
 فتح الموقع في خرائط Google = Open in Google Maps
 اسم ممثل العميل طالب النقل = Client representative requesting the move
 وقت استلام التوجيه = Time the instruction was received
