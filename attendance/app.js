@@ -94,7 +94,7 @@ function empView(){view='emp';const H1={cal:[t('التقويم','Calendar'),t('�
  app.innerHTML=topBar()+(etab==='home'?`<main class="hm"><section class="hero dk"><div class="wrap"><div class="now"><h1 class="clk num" id="clk"></h1><p class="dt" id="dt"></p></div>
  <div class="wc" id="wc"><div class="wcf" id="wf"><div class="wch"><div><b id="cs" role="status"></b><span id="cu"></span></div><img src="eagle.svg" alt=""></div>
  <div class="wcw">${ava()}<div class="x"><b>${esc(me.n)}</b>${me.title?`<span>${esc(me.title)}</span>`:''}<button class="loc" id="loc"></button></div><img class="thk" src="tahakom.png" alt="${t('تحكم','Tahakom')}"></div>
- <div class="wct num" id="lft"></div>${bar128('SF'+me.uid.slice(0,8).padEnd(8,'0'))}</div>
+ <div class="wct num" id="lft"></div>${bar128(me.uid)}</div>
  <div class="wcf bk2" id="wb" inert></div></div>
  <button class="fp" id="fp" disabled><span class="fpi" id="fpi">${fpS()}</span><span class="fpt"><b id="act"></b><small id="how"></small></span></button><p class="sub" id="sub" role="status"></p><button class="flp" id="flp"></button></div></section>
  <div class="wrap"><section id="log"></section><div class="mth"><span>${t('طريقة التسجيل','Check-in method')}</span>${waySeg()}</div></div></main>`
@@ -106,27 +106,30 @@ function clock(){const c=$('#clk');if(!c)return;const p=new Intl.DateTimeFormat(
  const h=`<span dir="ltr">${g('hour')}:${g('minute')}</span><small>${g('dayPeriod')}</small>`;if(c.innerHTML!==h)c.innerHTML=h;$('#dt').textContent=dy(Date.now());ring();}
 /* باركود Code 128: رمز بطاقة ثابت لكل موظف، بلا رقم جوال ولا بيانات شخصية */
 const C128='212222222122222221121223121322131222122213122312132212221213221312231212112232122132122231113222123122123221223211221132221231213212223112312131311222321122321221312212322112322211212123212321232121111323131123131321112313132113132311211313231113231311112133112331132131113123113321133121313121211331231131213113213311213131311123311321331121312113312311332111314111221411431111111224111422121124121421141122141221112214112412122114122411142112142211241211221114413111241112134111111242121142121241114212124112124211411212421112421211212141214121412121111143111341131141114113114311411113411311113141114131311141411131211412211214211232';
-function bar128(x){const v=[104,...[...x].map(c=>c.charCodeAt(0)-32)],k=v.reduce((a,n,i)=>a+n*(i||1),0)%103;let p=0,d='';
+/* رقم البطاقة: ١٠ أرقام ثابتة تُحسب من معرّف الحساب، فلا تتغير بتغيير الجوال أو الاسم */
+const cardNo=u=>[2166136261,3339675911].map(a=>{for(const c of String(u))a=Math.imul(a^c.charCodeAt(0),16777619);a^=a>>>15;return String((Math.imul(a,2246822519)>>>0)%1e5).padStart(5,'0')}).join('');
+const cardFmt=u=>cardNo(u).replace(/(\d{4})(\d{3})(\d{3})/,'$1 $2 $3');
+function bar128(u){const x=cardNo(u),v=[105,...x.match(/../g).map(Number)],k=v.reduce((a,n,i)=>a+n*(i||1),0)%103;let p=0,d='';
  [...[...v,k].map(n=>C128.slice(n*6,n*6+6)).join('')+'2331112'].forEach((w,i)=>{if(i%2===0)d+=`M${p} 0h${w}v40h-${w}z`;p+=+w});
- return `<svg class="bc" viewBox="0 0 ${p} 40" preserveAspectRatio="none" shape-rendering="crispEdges" role="img" aria-label="${t('باركود بطاقتك','Your card barcode')}"><path d="${d}"/></svg>`}
+ return `<svg class="bc" viewBox="0 0 ${p} 40" preserveAspectRatio="none" shape-rendering="crispEdges" role="img" aria-label="${t('باركود بطاقتك','Your card barcode')}"><path d="${d}"/></svg><p class="bcn num" dir="ltr">${cardFmt(u)}</p>`}
 /* بطاقة العمل: أخضر في الدوام، أزرق بعد الانصراف، أصفر إجازة، أحمر غياب، ورمادي قبل الحضور */
-let hrK='',flipd=false;
+let hrK='',flipd=false;const LEN=()=>[t('المدة','Shift'),t('١٢ ساعة','12 hours')];
 function cardS(){const n=Date.now(),s=mine&&cur(),L=all().slice().sort((x,y)=>eff(y)-eff(x))[0],w=(near()||{}).s||(sites||[]).find(x=>L&&x.id===L.sid),o=OFF.get(me.uid+'_'+dk(n).slice(0,7)),hr=w&&(w.sh||[]).length?t('وردية ١٢ ساعة','12-hour shift'):'';
  if(!mine)return {c:'wait',h:t('جارٍ التجهيز…','Getting ready…'),u:'',T:[]};
- if(s&&s.live){const r=left(s);return {c:'on',s,h:t('على رأس العمل','On duty'),u:s.late?t(`متأخر ${dur(s.late*MIN)}`,`Late ${dur(s.late*MIN)}`):t('وردية ١٢ ساعة','12-hour shift'),T:[[t('الحضور','In'),tm(s.ts),'i'],[t('الانصراف','Out'),tm(s.ts+DAY),'o'],r>0?[t('الباقي من ١٢','Left of 12h'),dur(r)]:[t('١٢ ساعة','12 hours'),t('اكتملت','Complete')]]}}
- if(s&&s.i&&s.o&&n-eff(s.o)<8*H)return {c:'done',h:t('انصرفت','Checked out'),u:t('وردية ١٢ ساعة','12-hour shift'),T:[[t('الحضور','In'),tm(s.ts),'i'],[t('الانصراف','Out'),tm(eff(s.o)),'o'],[t('المدة','Worked'),dur(s.ms)]]};
+ if(s&&s.live){return {c:'on',s,h:t('على رأس العمل','On duty'),u:s.late?t(`متأخر ${dur(s.late*MIN)}`,`Late ${dur(s.late*MIN)}`):t('وردية ١٢ ساعة','12-hour shift'),T:[[t('الحضور','In'),tm(s.ts),'i'],[t('الانصراف','Out'),tm(s.ts+DAY),'o'],LEN()]}}
+ if(s&&s.i&&s.o&&n-eff(s.o)<8*H)return {c:'done',h:t('انصرفت','Checked out'),u:t('وردية ١٢ ساعة','12-hour shift'),T:[[t('الحضور','In'),tm(s.ts),'i'],[t('الانصراف','Out'),tm(eff(s.o)),'o'],LEN()]};
  if(o&&o.includes(+dk(n).slice(8)))return {c:'rest',h:t('إجازة','Day off'),u:WOFF(),T:[]};
  /* غائب: اليوم يوم دوام محدد، ومضت ٤ ساعات على آخر وردية فيه، ولا يوجد حضور */
  if(o&&w&&(w.sh||[]).length&&L){const a=d0(n),z=Math.max(...w.sh.map(x=>{const q=x.split(':');return a+q[0]*H+q[1]*MIN}));if(n-z>4*H&&!sessions(all()).some(x=>x.i&&x.ts>=a))return {c:'abs',h:t('غائب','Absent'),u:t('لم تسجّل حضورك اليوم','No check-in today'),T:[]}}
  const k=w&&skew(w.id,n);if(!k)return {c:'wait',h:t('بانتظار الحضور','Waiting for check-in'),u:hr,T:[]};
  /* الوردية القادمة، أو التي بدأت قبل أقل من ٤ ساعات */
  const d=k.d<240?k.d:Math.max(...w.sh.map(x=>{const q=x.split(':'),z=new Date(n+3*H);return (z.getUTCHours()*60+z.getUTCMinutes()-(+q[0]*60+ +q[1])+1440)%1440-1440})),b=Math.floor(n/MIN)*MIN-d*MIN;
- return {c:'wait',h:t('بانتظار الحضور','Waiting for check-in'),u:hr,T:[[t('تبدأ','Starts'),tm(b)],[t('تنتهي','Ends'),tm(b+DAY)],d<0?[t('باقي عليها','Starts in'),dur(-d*MIN)]:[t('بدأت قبل','Started'),d?dur(d*MIN):t('الآن','now')]]}}
+ return {c:'wait',h:t('بانتظار الحضور','Waiting for check-in'),u:hr,T:[[t('تبدأ','Starts'),tm(b)],[t('تنتهي','Ends'),tm(b+DAY)],LEN()]}}
 function ring(f){const c=$('#wc');if(!c||(busy&&!f))return;const z=cardS(),k='wc '+z.c+(flipd?' fl':''),set=(q,h)=>{const e=$(q);if(e._h!==h){e._h=h;e.innerHTML=h}};
  if(c.className!==k)c.className=k;$('#fp').classList.toggle('on',f?z.c==='done':!!z.s);
  set('#cs',z.h);set('#cu',esc(z.u));set('#lft',z.T.map(x=>`<div><span>${x[0]}</span><b class="${x[2]||''}">${x[1]}</b></div>`).join(''));
  const s=z.s;if(!s){hrK='';return}
- const h=Math.floor((Date.now()-s.ts)/H),q=s.ts+'|'+h;if(hrK&&hrK!==q&&hrK.startsWith(s.ts+'|')&&h<=12&&!document.hidden){snd('tap');toast(h===12?t('أكملت ١٢ ساعة. لا تنسَ تسجيل انصرافك.','12 hours complete. Remember to check out.'):t(`مرّت ساعة. باقي على دوامك ${dur(left(s))}.`,`Another hour done. ${dur(left(s))} left.`))}hrK=q}
+ const h=Math.floor((Date.now()-s.ts)/H),q=s.ts+'|'+h;if(hrK&&hrK!==q&&hrK.startsWith(s.ts+'|')&&h===12&&!document.hidden){snd('tap');toast(t('أكملت ١٢ ساعة. لا تنسَ تسجيل انصرافك.','12 hours complete. Remember to check out.'))}hrK=q}
 /* ظهر البطاقة: الأسبوع الحالي وملخص الشهر والراحة القادمة */
 function rear(){const b=$('#wb');if(!b)return;const n=Date.now(),td=dk(n),a=d0(n)-new Date(td+'T00:00:00Z').getUTCDay()*24*H,A=sessions(all()),W=cut(A,a,a+7*24*H,me.uid),M=mine&&cut(A,m0(td.slice(0,7)),d0(n)+24*H,me.uid),z=M&&sum(M),off=d=>{const o=OFF.get(me.uid+'_'+d.slice(0,7));return !!o&&o.includes(+d.slice(8))};
  let nx='';for(let i=1;i<32&&!nx;i++){const d=n+i*24*H;if(off(dk(d)))nx=dy(d)}
@@ -290,7 +293,7 @@ let empBad=false;const loadEmps=()=>{empBad=false;DB.emps().then(l=>{emps=l;if(v
 function pDev(){const B=$('#bd');offLoad(omon);if(!emps&&empBad){B.innerHTML=oops()+`<button class="btn" id="rt">${t('إعادة المحاولة','Try again')}</button>`;$('#rt').onclick=()=>{loadEmps();pDev()};return}if(!keys||!emps||!offOk){B.innerHTML=load();return}const c={};keys.forEach(k=>{if(k.id){const d=String(k.dev).split('|')[0];c[d]=(c[d]||0)+1}});
  const L=emps.map(e=>({uid:e.uid,n:e.n,site:e.site,k:keys.find(k=>k.uid===e.uid)})).sort((a,b)=>String(a.n).localeCompare(b.n,'ar')),un=L.filter(e=>!OFF.has(e.uid+'_'+omon)).length;
  B.innerHTML=mBar(omon,mAdd(dk(Date.now()).slice(0,7),1))+(un?`<div class="ban">${ic('warn')}<span>${t(`لم تُحدد إجازتهم لهذا الشهر: ${N(un)}. لا يُحسب غيابهم حتى تحددها.`,`${un} without days off set for this month. Their absence is not counted until you set them.`)}</span></div>`:'')
- +`<div class="lst" style="margin-top:0">${L.length?L.map((e,i)=>{const O=OFF.get(e.uid+'_'+omon),k=e.k;return `<button class="row" data-i="${i}"><div class="x"><b>${esc(e.n)}</b><span>${k&&k.id?esc(String(k.dev).split('|')[1]||t('جوال معتمد','Approved phone')):t('لم يفعّل جواله بعد','No phone set up yet')}</span>${O?`<span class="tg v">${offSay(omon,O)}</span>`:`<span class="tg w">${t('حدد الإجازة','Set days off')}</span>`}${k&&k.id&&c[String(k.dev).split('|')[0]]>1?`<span class="tg n">${t('جوال مشترك مع موظف آخر','Phone shared with another employee')}</span>`:''}</div>${ic('cal')}</button>`}).join(''):`<div class="emp"><b>${t('لا يوجد موظفون معتمدون بعد','No approved employees yet')}</b></div>`}</div>`;
+ +`<div class="lst" style="margin-top:0">${L.length?L.map((e,i)=>{const O=OFF.get(e.uid+'_'+omon),k=e.k;return `<button class="row" data-i="${i}"><div class="x"><b>${esc(e.n)}</b><span>${k&&k.id?esc(String(k.dev).split('|')[1]||t('جوال معتمد','Approved phone')):t('لم يفعّل جواله بعد','No phone set up yet')}</span><span class="num">${t('رقم البطاقة ','Card ')}<bdi dir="ltr">${cardFmt(e.uid)}</bdi></span>${O?`<span class="tg v">${offSay(omon,O)}</span>`:`<span class="tg w">${t('حدد الإجازة','Set days off')}</span>`}${k&&k.id&&c[String(k.dev).split('|')[0]]>1?`<span class="tg n">${t('جوال مشترك مع موظف آخر','Phone shared with another employee')}</span>`:''}</div>${ic('cal')}</button>`}).join(''):`<div class="emp"><b>${t('لا يوجد موظفون معتمدون بعد','No approved employees yet')}</b></div>`}</div>`;
  $('#mp').onclick=()=>{omon=mAdd(omon,-1);pDev()};$('#mx').onclick=()=>{omon=mAdd(omon,1);pDev()};
  $$('[data-i]',B).forEach(b=>b.onclick=()=>offSheet(L[+b.dataset.i],omon))}
 function offSheet(e,m){const sel=new Set(OFF.get(e.uid+'_'+m)||[]),D=dList(m),k=e.k;
