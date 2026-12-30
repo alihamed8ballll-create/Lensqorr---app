@@ -95,7 +95,7 @@ function empView(){view='emp';const H1={cal:[t('التقويم','Calendar'),t('�
  <div class="wc" id="wc"><div class="wcf" id="wf"><div class="wch"><div><b id="cs" role="status"></b><span id="cu"></span></div><img src="eagle.svg" alt=""></div>
  <div class="wcw">${ava()}<div class="x"><b>${esc(me.n)}</b>${me.title?`<span>${esc(me.title)}</span>`:''}<button class="loc" id="loc"></button></div><img class="thk" src="tahakom.png" alt="${t('تحكم','Tahakom')}"></div>
  <div class="wct num" id="lft"></div>${bar128(me.uid)}</div>
- <div class="wcf bk2" id="wb" inert></div></div>
+ <div class="wcf bk2" id="wb" inert><div class="bkl"><img src="eagle.svg" alt=""><img src="tahakom.png" alt=""></div><h2>${t('الشركة الوطنية للخدمات الأمنية (سيف)','National Security Services Company (SAIF)')}</h2><p class="bkp">${t('مشروع تحكّم مكة','Tahakom Makkah Project')}</p><p class="bkt">${t('بطاقة الحضور والانصراف','Attendance Card')}</p><p class="bkd">${t('بطاقة مخصصة لإثبات وتنظيم حضور وانصراف منسوبي المشروع، وفق الإجراءات والأنظمة المعتمدة.','This card records and organises the attendance of project staff, in line with approved procedures and regulations.')}</p></div></div>
  <button class="fp" id="fp" disabled><span class="fpi" id="fpi">${fpS()}</span><span class="fpt"><b id="act"></b><small id="how"></small></span></button><p class="sub" id="sub" role="status"></p><button class="flp" id="flp"></button></div></section>
  <div class="wrap"><section id="log"></section><div class="mth"><span>${t('طريقة التسجيل','Check-in method')}</span>${waySeg()}</div></div></main>`
  :`<main><section class="sh dk"><div class="wrap"><h1>${H1[0]}</h1><p>${H1[1]}</p></div></section><section class="sec wrap" id="bd"></section></main>`)+nav(ETABS(),etab);
@@ -130,19 +130,13 @@ function ring(f){const c=$('#wc');if(!c||(busy&&!f))return;const z=cardS(),k='wc
  set('#cs',z.h);set('#cu',esc(z.u));set('#lft',z.T.map(x=>`<div><span>${x[0]}</span><b class="${x[2]||''}">${x[1]}</b></div>`).join(''));
  const s=z.s;if(!s){hrK='';return}
  const h=Math.floor((Date.now()-s.ts)/H),q=s.ts+'|'+h;if(hrK&&hrK!==q&&hrK.startsWith(s.ts+'|')&&h===12&&!document.hidden){snd('tap');toast(t('أكملت ١٢ ساعة. لا تنسَ تسجيل انصرافك.','12 hours complete. Remember to check out.'))}hrK=q}
-/* ظهر البطاقة: الأسبوع الحالي وملخص الشهر والراحة القادمة */
-function rear(){const b=$('#wb');if(!b)return;const n=Date.now(),td=dk(n),a=d0(n)-new Date(td+'T00:00:00Z').getUTCDay()*24*H,A=sessions(all()),W=cut(A,a,a+7*24*H,me.uid),M=mine&&cut(A,m0(td.slice(0,7)),d0(n)+24*H,me.uid),z=M&&sum(M),off=d=>{const o=OFF.get(me.uid+'_'+d.slice(0,7));return !!o&&o.includes(+d.slice(8))};
- let nx='';for(let i=1;i<32&&!nx;i++){const d=n+i*24*H;if(off(dk(d)))nx=dy(d)}
- const D=(lang==='en'?['Sun','Mon','Tue','Wed','Thu','Fri','Sat']:['أحد','اثنين','ثلاثاء','أربعاء','خميس','جمعة','سبت']).map((x,i)=>{const d=dk(a+i*24*H),S=W.filter(s=>dk(s.ts)===d),k=S.length?S.some(s=>s.miss||s.late)?'w':'o':W.ab.has(d)?'n':off(d)?'v':'',T={o:['✓',t('حضور','Worked')],w:['!',t('تأخير أو بدون انصراف','Late or no check-out')],n:['✕',ABS()],v:[t('راحة','Off'),WOFF()],'':['–',t('لا يوجد','None')]}[k];return `<li class="${k}${d===td?' td':''}"><b aria-hidden="true">${T[0]}</b><span>${x}</span><em class="vh">${T[1]}</em></li>`}).join('');
- const R=(x,y,c)=>`<div><dt>${x}</dt><dd class="num ${c||''}">${y}</dd></div>`,h=`<h2>${t('أسبوعك','Your week')}</h2><ul class="wk">${D}</ul><dl>${z?R(t('دوام هذا الشهر','Days this month'),t(`${N(z.d)} يوم`,`${z.d}`))+R(t('ساعات العمل','Hours worked'),dur(z.h))+R(t('التأخير','Late'),z.lt?`${t(z.lt===1?'مرة':z.lt===2?'مرتان':`${N(z.lt)} ${z.lt<11?'مرات':'مرة'}`,`${z.lt}×`)}${t('، ',', ')}${dur(z.lm*MIN)}`:t('لا يوجد','None'),z.lt?'w':''):''}${R(t('الراحة القادمة','Next day off'),nx||t('لم يحددها المشرف','Not set yet'),nx?'v':'')}</dl>`;
- if(b._h===h)return;b._h=h;b.innerHTML=h}
 const flpT=()=>{$('#flp').innerHTML=ic('flip')+(flipd?t('وجه البطاقة','Card front'):t('ظهر البطاقة','Card back'))};
-function flip(){flipd=!flipd;rear();snd('tap');$('#wc').classList.toggle('fl',flipd);$('#wf').inert=flipd;$('#wb').inert=!flipd;flpT()}
+function flip(){flipd=!flipd;snd('tap');$('#wc').classList.toggle('fl',flipd);$('#wf').inert=flipd;$('#wb').inert=!flipd;flpT()}
 function flipOn(){const c=$('#wc');flipd=false;flpT();$('#flp').onclick=flip;let x=null,y=0;c.addEventListener('touchstart',e=>{x=e.touches.length===1?e.touches[0].clientX:null;y=e.touches[0].clientY},{passive:true});c.addEventListener('touchend',e=>{if(x===null)return;const q=e.changedTouches[0],dx=q.clientX-x;if(Math.abs(dx)>50&&Math.abs(dx)>2*Math.abs(q.clientY-y))flip();x=null},{passive:true})}
 function paint(){if(view!=='emp'||busy)return;if(etab!=='home'){if(etab!=='acc')epage();return}const b=$('#fp'),s=mine&&cur(),out=s&&s.live;
  if(!mine||key===undefined){b.disabled=true;$('#act').textContent=t('جارٍ التجهيز…','Getting ready…');$('#sub').textContent=''}
  else{b.disabled=false;b.className='fp';$('#act').textContent=out?t('تسجيل الانصراف','Check out'):t('تسجيل الحضور','Check in');$('#sub').textContent=''}
- ring();rear();log()}
+ ring();log()}
 function log(){const g=$('#log');if(!g)return;const q=Q();
  const wait=q.filter(r=>!r.bad).length,bad=q.filter(r=>r.bad);
  g.innerHTML=(wait?`<div class="ban">${ic('warn')}<span>${t(`${N(wait)} حركة محفوظة على جوالك، وتُرسل تلقائياً عند عودة الإنترنت. لا تحذف التطبيق.`,`${wait} saved on your phone. Sent automatically when you are online. Do not delete the app.`)}</span></div>`:'')
@@ -219,7 +213,7 @@ async function punch(){if(busy)return;snd('tap');
   saifBusy(k==='in'?t('جارٍ تسجيل حضورك…','Checking you in…'):t('جارٍ تسجيل انصرافك…','Checking you out…'));let off=false;
   try{await DB.add(r)}catch(e){if(e.code==='net'||e.code==='unavailable'){r.off=1;if(!setQ(l=>l.concat(r)))throw e;off=true}else throw e}
   await saifFree();snd('ok');try{navigator.vibrate&&navigator.vibrate(40)}catch(e){}
-  b.classList.add('done');st(k==='in'?t(`تم تسجيل حضورك ${tm(r.ts)}`,`Checked in at ${tm(r.ts)}`):t(`تم تسجيل انصرافك ${tm(r.ts)}`,`Checked out at ${tm(r.ts)}`),off?t('محفوظ على جوالك، ويُرسل عند عودة الإنترنت','Saved on your phone. It will be sent when you are online'):esc(r.sn));log();ring(1);rear();
+  b.classList.add('done');st(k==='in'?t(`تم تسجيل حضورك ${tm(r.ts)}`,`Checked in at ${tm(r.ts)}`):t(`تم تسجيل انصرافك ${tm(r.ts)}`,`Checked out at ${tm(r.ts)}`),off?t('محفوظ على جوالك، ويُرسل عند عودة الإنترنت','Saved on your phone. It will be sent when you are online'):esc(r.sn));log();ring(1);
   dn=setTimeout(()=>{dn=0;busy=false;paint()},2600)
  }catch(e){console.error(e);await saifFree();snd('no');b.classList.remove('scan');busy=false;paint();toast(say(e))}}
 async function enroll(){if(!await DB.bio.can())return toast(t(...MSG['bio-no']));
