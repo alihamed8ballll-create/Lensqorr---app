@@ -114,10 +114,10 @@ function bar128(u){const x=cardNo(u),v=[105,...x.match(/../g).map(Number)],k=v.r
  return `<svg class="bc" viewBox="0 0 ${p} 40" preserveAspectRatio="none" shape-rendering="crispEdges" role="img" aria-label="${t('باركود بطاقتك','Your card barcode')}"><path d="${d}"/></svg><p class="bcn num" dir="ltr">${cardFmt(u)}</p>`}
 /* بطاقة العمل: أخضر في الدوام، أزرق بعد الانصراف، أصفر إجازة، أحمر غياب، ورمادي قبل الحضور */
 let hrK='',flipd=false;const LEN=()=>[t('المدة','Shift'),t('١٢ ساعة','12 hours')];
-function cardS(){const n=Date.now(),s=mine&&cur(),L=all().slice().sort((x,y)=>eff(y)-eff(x))[0],w=(near()||{}).s||(sites||[]).find(x=>L&&x.id===L.sid),o=OFF.get(me.uid+'_'+dk(n).slice(0,7)),hr=w&&(w.sh||[]).length?t('وردية ١٢ ساعة','12-hour shift'):'';
+function cardS(){const n=Date.now(),s=mine&&cur(),L=all().slice().sort((x,y)=>eff(y)-eff(x))[0],w=(near()||{}).s||(sites||[]).find(x=>L&&x.id===L.sid),o=OFF.get(me.uid+'_'+dk(n).slice(0,7)),hr='';
  if(!mine)return {c:'wait',h:t('جارٍ التجهيز…','Getting ready…'),u:'',T:[]};
- if(s&&s.live){return {c:'on',s,h:t('على رأس العمل','On duty'),u:s.late?t(`متأخر ${dur(s.late*MIN)}`,`Late ${dur(s.late*MIN)}`):t('وردية ١٢ ساعة','12-hour shift'),T:[[t('الحضور','In'),tm(s.ts),'i'],[t('الانصراف','Out'),tm(s.ts+DAY),'o'],LEN()]}}
- if(s&&s.i&&s.o&&n-eff(s.o)<8*H)return {c:'done',h:t('انصرفت','Checked out'),u:t('وردية ١٢ ساعة','12-hour shift'),T:[[t('الحضور','In'),tm(s.ts),'i'],[t('الانصراف','Out'),tm(eff(s.o)),'o'],LEN()]};
+ if(s&&s.live){return {c:'on',s,h:t('على رأس العمل','On duty'),u:s.late?t(`متأخر ${dur(s.late*MIN)}`,`Late ${dur(s.late*MIN)}`):'',T:[[t('الحضور','In'),tm(s.ts),'i'],[t('الانصراف','Out'),tm(s.ts+DAY),'o'],LEN()]}}
+ if(s&&s.i&&s.o&&n-eff(s.o)<8*H)return {c:'done',h:t('انصرفت','Checked out'),u:'',T:[[t('الحضور','In'),tm(s.ts),'i'],[t('الانصراف','Out'),tm(eff(s.o)),'o'],LEN()]};
  if(o&&o.includes(+dk(n).slice(8)))return {c:'rest',h:t('إجازة','Day off'),u:WOFF(),T:[]};
  /* غائب: اليوم يوم دوام محدد، ومضت ٤ ساعات على آخر وردية فيه، ولا يوجد حضور */
  if(o&&w&&(w.sh||[]).length&&L){const a=d0(n),z=Math.max(...w.sh.map(x=>{const q=x.split(':');return a+q[0]*H+q[1]*MIN}));if(n-z>4*H&&!sessions(all()).some(x=>x.i&&x.ts>=a))return {c:'abs',h:t('غائب','Absent'),u:t('لم تسجّل حضورك اليوم','No check-in today'),T:[]}}
