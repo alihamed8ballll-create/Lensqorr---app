@@ -72,7 +72,8 @@ const cur=()=>{const s=sessions(all());return s[s.length-1]};
 const way=()=>LS.get('att_way','fp')==='face'?'face':'fp';
 const waySeg=()=>`<div class="seg way" role="group" aria-label="${t('طريقة البصمة','Scan method')}">${[['fp',t('الإصبع','Finger')],['face',t('الوجه','Face')]].map(x=>`<button data-way="${x[0]}" aria-pressed="${way()===x[0]}">${ic(x[0])}${x[1]}</button>`).join('')}</div>`;
 const wayOn=(root,f)=>$$('[data-way]',root).forEach(b=>b.onclick=()=>{if(busy||b.dataset.way===way())return;LS.set('att_way',b.dataset.way);if(way()==='face')toast(t('إذا جوالك ما يدعم الوجه هنا، بيطلب منك الإصبع أو رمز القفل.','If your phone does not support face here, it will ask for your finger or screen lock.'));f()});
-const fpS=()=>`<svg class="ring" viewBox="0 0 100 100" aria-hidden="true"></svg><svg viewBox="0 0 24 24" aria-hidden="true"><g class="g">${IC[way()].map(d=>`<path d="${d}"/>`).join('')}</g><g class="f">${IC[way()].map((d,i)=>`<path pathLength="1" style="--i:${i}" d="${d}"/>`).join('')}</g></svg><svg class="tick" viewBox="0 0 24 24" aria-hidden="true"><path pathLength="1" d="M5 12.5l4.500 4.500L19 7.500"/></svg>`;
+const how=()=>{const h=$('#how');if(h)h.textContent=way()==='face'?t('بالوجه، من داخل موقعك','With your face, inside your site'):t('ببصمة الإصبع، من داخل موقعك','With your fingerprint, inside your site')};
+const fpS=()=>`<svg viewBox="0 0 24 24" aria-hidden="true"><g class="g">${IC[way()].map(d=>`<path d="${d}"/>`).join('')}</g><g class="f">${IC[way()].map((d,i)=>`<path pathLength="1" style="--i:${i}" d="${d}"/>`).join('')}</g></svg><svg class="tick" viewBox="0 0 24 24" aria-hidden="true"><path pathLength="1" d="M5 12.5l4.500 4.500L19 7.500"/></svg>`;
 const topBar=()=>`<div class="note" role="note">${ATT.demo?t('نسخة عرض ببيانات وهمية','Demo with sample data'):t('نسخة تجريبية غير رسمية','Unofficial trial version')}</div><header class="top dk"><div class="wrap"><div class="bn"><img src="eagle.svg" alt="">${t('الحضور والانصراف','Attendance')}</div><a class="bk" href="../">${ic('home')}<span>${t('الخدمات','Services')}</span></a></div></header>`;
 const nav=(L,c)=>`<nav class="tabs" aria-label="${t('الأقسام','Sections')}">${L.map(x=>`<button data-t="${x[0]}"${x[0]===c?' aria-current="page"':''}>${ic(x[1])}<span>${x[2]}</span></button>`).join('')}</nav>`;
 /* الصورة الشخصية نفسها المحفوظة على هذا الجوال من تطبيق الخدمات */
@@ -90,34 +91,38 @@ function crop(m){const Z=480,base=Z/Math.min(m.width,m.height);sheet(`<h2>${t('�
 let etab='home',dn=0; /* dn: مؤقت علامة النجاح */
 const ETABS=()=>[['home','home',t('الرئيسية','Home')],['cal','cal',t('التقويم','Calendar')],['rep','rep',t('كشف الدوام','Timesheet')],['acc','me',t('حسابي','Account')]];
 function empView(){view='emp';const H1={cal:[t('التقويم','Calendar'),t('أيام دوامك خلال الشهر','Your work days this month')],rep:[t('كشف الدوام','Timesheet'),t('اعرضه أو اطبعه أو احفظه PDF','View it, print it or save it as PDF')],acc:[t('حسابي','Account'),'']}[etab];
- app.innerHTML=topBar()+(etab==='home'?`<main class="hm"><div class="arc dk"></div><div class="wrap"><section class="card me">${ava()}<div class="x"><b>${t('أهلاً ','Hello ')}${esc(String(me.n).split(' ')[0])}</b><button class="loc" id="loc"></button></div></section>
- <section class="pn"><div class="clk num" id="clk"></div><p class="dt" id="dt"></p><button class="fp" id="fp" disabled>${fpS()}</button><p class="lft num" id="lft"></p><p class="act" id="act"></p><p class="sub" id="sub" role="status"></p>${waySeg()}</section><section id="log"></section></div></main>`
+ app.innerHTML=topBar()+(etab==='home'?`<main class="hm"><section class="hero dk"><div class="wrap"><div class="me">${ava()}<div class="x"><h1>${t('أهلاً ','Hello ')}${esc(String(me.n).split(' ')[0])}</h1><button class="loc" id="loc"></button></div></div>
+ <div class="now"><div class="clk num" id="clk"></div><p class="dt" id="dt"></p></div>
+ <div class="bar" id="bar" aria-hidden="true"></div><p class="lft num" id="lft"></p>
+ <button class="fp" id="fp" disabled><span class="fpi" id="fpi">${fpS()}</span><span class="fpt"><b id="act"></b><small id="how"></small></span></button><p class="sub" id="sub" role="status"></p></div></section>
+ <div class="wrap"><section id="log"></section><div class="mth"><span>${t('طريقة التسجيل','Check-in method')}</span>${waySeg()}</div></div></main>`
  :`<main><section class="sh dk"><div class="wrap"><h1>${H1[0]}</h1><p>${H1[1]}</p></div></section><section class="sec wrap" id="bd"></section></main>`)+nav(ETABS(),etab);
  $$('[data-t]').forEach(b=>b.onclick=()=>{if(etab===b.dataset.t||(busy&&!dn))return;if(dn){clearTimeout(dn);dn=0;busy=false}etab=b.dataset.t;scrollTo(0,0);empView()});
- avaOn();if(etab==='home'){$('#fp').onclick=punch;wayOn(app,()=>{const w=way();$('#fp').innerHTML=fpS();ring();$$('[data-way]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.way===w))});$('#loc').onclick=()=>{geo=null;locate(0)};clock();paint();paintLoc()}else epage()}
+ avaOn();if(etab==='home'){$('#fp').onclick=punch;wayOn(app,()=>{const w=way();$('#fpi').innerHTML=fpS();how();$$('[data-way]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.way===w))});$('#loc').onclick=()=>{geo=null;locate(0)};how();clock();paint();paintLoc()}else epage()}
 function epage(){({cal:eCal,rep:eRep,acc:account}[etab]||(()=>{}))()}
 function clock(){const c=$('#clk');if(!c)return;const p=new Intl.DateTimeFormat(loc(),{...TZ,hour:'numeric',minute:'2-digit',hour12:true}).formatToParts(Date.now()),g=x=>(p.find(y=>y.type===x)||{}).value||'';
- const h=`<span dir="ltr">${g('hour')}:${g('minute')}</span><small>${g('dayPeriod')}</small>`;if(c.innerHTML!==h)c.innerHTML=h;$('#dt').textContent=dy(Date.now());const s=!busy&&mine&&cur();ring();if(s&&s.live)$('#sub').textContent=since(s)}
-const since=s=>t(`حضرت ${tm(s.ts)}، وتكمل ١٢ ساعة ${tm(s.ts+DAY)}`,`In at ${tm(s.ts)}, 12 hours complete at ${tm(s.ts+DAY)}`);
-/* حلقة من ١٢ جزءاً حول الزر، كل جزء ساعة، ومعها الباقي من الدوام */
+ const h=`<span dir="ltr">${g('hour')}:${g('minute')}</span><small>${g('dayPeriod')}</small>`;if(c.innerHTML!==h)c.innerHTML=h;$('#dt').textContent=dy(Date.now());const s=!busy&&mine&&cur();ring();}
+/* شريط الوردية: ١٢ جزءاً، كل جزء ساعة، ومعه الباقي من الدوام */
 let hrK='';
-function ring(){const b=$('#fp'),g=b&&$('.ring',b),l=$('#lft');if(!g)return;const s=!busy&&mine&&cur(),on=!!(s&&s.live);if(busy){l.textContent='';return}
- b.classList.toggle('on',on);if(!on){l.textContent='';hrK='';return}
+function ring(){const b=$('#fp'),g=$('#bar'),l=$('#lft');if(!g)return;const s=!busy&&mine&&cur(),on=!!(s&&s.live);if(busy)return;
+ b.classList.toggle('on',on);g.hidden=!on;
+ if(!on){const L=all().slice().sort((x,y)=>eff(y)-eff(x))[0],w=(near()||{}).s||(sites||[]).find(x=>L&&x.id===L.sid),tx=w&&(w.sh||[]).length?t('الورديات تبدأ ','Shifts start at ')+w.sh.map(h12).join(t(' و',' and ')):'';if(l.textContent!==tx)l.textContent=tx;l.className='lft num q';hrK='';return}
  const rem=left(s),el=Math.min(12,(Date.now()-s.ts)/H),tx=rem>0?t(`باقي ${dur(rem)}`,`${dur(rem)} left`):t('أكملت ١٢ ساعة','12 hours complete');
- b.classList.toggle('full',rem<=0);if(l.textContent!==tx||!g.firstChild){l.textContent=tx;g.innerHTML=Array.from({length:12},(_,i)=>{const f=Math.max(0,Math.min(1,el-i)),c=(k,w)=>`<circle class="${k}" cx="50" cy="50" r="47" pathLength="360" stroke-dasharray="${w} 360" transform="rotate(${i*30-88} 50 50)"/>`;return c('t',26)+(f>.01?c('p',(26*f).toFixed(1)):'')}).join('')}
+ g.classList.toggle('full',rem<=0);l.className='lft num';if(l.textContent!==tx||!g.firstChild){l.textContent=tx;g.innerHTML='<div class="sg12">'+Array.from({length:12},(_,i)=>`<i><u style="transform:scaleX(${Math.max(0,Math.min(1,el-i)).toFixed(2)})"></u></i>`).join('')+`</div><div class="sgt num"><span>${tm(s.ts)}</span><span>${tm(s.ts+DAY)}</span></div>`}
  const h=Math.floor((Date.now()-s.ts)/H),k=s.ts+'|'+h;if(hrK&&hrK!==k&&hrK.startsWith(s.ts+'|')&&h<=12&&!document.hidden){snd('tap');toast(h===12?t('أكملت ١٢ ساعة. لا تنسَ تسجيل انصرافك.','12 hours complete. Remember to check out.'):t(`مرّت ساعة. باقي على دوامك ${dur((12-h)*H)}.`,`Another hour done. ${dur((12-h)*H)} left.`))}hrK=k}
 function paint(){if(view!=='emp'||busy)return;if(etab!=='home'){if(etab!=='acc')epage();return}const b=$('#fp'),s=mine&&cur(),out=s&&s.live;
  if(!mine||key===undefined){b.disabled=true;$('#act').textContent=t('جارٍ التجهيز…','Getting ready…');$('#sub').textContent=''}
- else{b.disabled=false;b.className='fp';$('#act').textContent=out?t('المس لتسجيل الانصراف','Touch to check out'):t('المس لتسجيل الحضور','Touch to check in');b.setAttribute('aria-label',$('#act').textContent);$('#sub').textContent=out?since(s):s&&s.o&&Date.now()-eff(s.o)<12*H?t(`آخر انصراف ${tm(eff(s.o))}`,`Last check-out ${tm(eff(s.o))}`):''}
+ else{b.disabled=false;b.className='fp';$('#act').textContent=out?t('تسجيل الانصراف','Check out'):t('تسجيل الحضور','Check in');$('#sub').textContent=out?t('أنت في الدوام الآن، ','You are on duty, ')+(s.i?s.i.sn:''):s&&s.o&&Date.now()-eff(s.o)<12*H?t(`آخر انصراف ${tm(eff(s.o))}`,`Last check-out ${tm(eff(s.o))}`):''}
  ring();log()}
 function log(){const g=$('#log');if(!g)return;const q=Q(),S=sessions(all()).reverse();
  const wait=q.filter(r=>!r.bad).length,bad=q.filter(r=>r.bad);
  g.innerHTML=(wait?`<div class="ban">${ic('warn')}<span>${t(`${N(wait)} حركة محفوظة على جوالك، وتُرسل تلقائياً عند عودة الإنترنت. لا تحذف التطبيق.`,`${wait} saved on your phone. Sent automatically when you are online. Do not delete the app.`)}</span></div>`:'')
  +(bad.length?`<div class="ban r">${ic('warn')}<span>${t(`لم تُقبل حركة ${tm(bad[0].ts)} يوم ${dy(bad[0].ts)}. أبلغ المشرف ليسجلها يدوياً.`,`The ${tm(bad[0].ts)} record on ${dy(bad[0].ts)} was refused. Ask your supervisor to add it.`)}</span></div>`:'')
  +(mine===null?saifEagleBox(t('جارٍ التحميل…','Loading…')):today(S))}
-function today(S){const a=d0(Date.now()),T=S.filter(s=>s.live||s.ts>=a||(s.o&&eff(s.o)>=a)),l=all().slice().sort((x,y)=>eff(y)-eff(x))[0],w=(near()||{}).s||(sites||[]).find(x=>l&&x.id===l.sid),c=T[0];
- return `<div class="card day"><h2>${t('دوام اليوم','Today')}</h2><div class="tri"><div><span>${t('الحضور','In')}</span><b class="num">${c&&c.i?tm(c.ts):'—'}</b></div><div><span>${t('الانصراف','Out')}</span><b class="num">${c&&c.o?tm(eff(c.o)):'—'}</b></div><div><span>${t('ساعات العمل','Work hours')}</span><b class="num">${t('١٢ ساعة','12 hours')}</b></div></div>${c&&tags(c)?`<div class="tgs">${tags(c)}</div>`:''}${w&&(w.sh||[]).length?`<p class="tot">${t('الورديات تبدأ ','Shifts start at ')}${w.sh.map(h12).join(t(' و',' and '))}</p>`:''}</div>`
- +`<div class="card last">${ic('now')}<div class="x"><span>${t('آخر نشاط','Last activity')}</span><b>${l?`${l.k==='in'?t('تسجيل حضور','Check-in'):t('تسجيل انصراف','Check-out')}${t('، ',', ')}${dy(eff(l))} ${tm(eff(l))}`:t('لا توجد حركات بعد','Nothing yet')}</b></div></div>`}
+function today(S){const a=d0(Date.now()),T=S.filter(s=>s.live||s.ts>=a||(s.o&&eff(s.o)>=a)),l=all().slice().sort((x,y)=>eff(y)-eff(x))[0],c=T[0];
+ const stp=(k,on,ti,v,x)=>`<li class="${k}${on?' ok':''}"><span>${ti}</span><b class="num">${v}</b>${x?`<small>${x}</small>`:''}</li>`;
+ return `<h2 class="hh2">${t('دوام اليوم','Today')}</h2><ol class="stp">${stp('i',c&&c.i,t('الحضور','In'),c&&c.i?tm(c.ts):t('لم تسجّل بعد','Not yet'),c&&c.i?esc(c.i.sn):'')}${stp('o',c&&c.o,t('الانصراف','Out'),c&&c.o?tm(eff(c.o)):c&&c.live?t(`المتوقع ${tm(c.ts+DAY)}`,`Expected ${tm(c.ts+DAY)}`):'—',c&&c.ms?t('مدة الدوام ','Worked ')+dur(c.ms):'')}</ol>${c&&tags(c)?`<div class="tgs">${tags(c)}</div>`:''}`
+ +`<p class="lst1">${ic('now')}<span>${t('آخر تسجيل: ','Last record: ')}<b>${l?`${l.k==='in'?t('حضور','In'):t('انصراف','Out')}${t('، ',', ')}${dy(eff(l))} ${tm(eff(l))}`:t('لا يوجد بعد','None yet')}</b></span></p>`}
 /* إجازات كل موظف لكل شهر كما حددها المشرف: uid_شهر ← أرقام الأيام */
 const OFF=new Map(),offIn=l=>l.forEach(o=>OFF.set(o.uid+'_'+o.m,o.d||[]));
 /* دوامات الفترة، ومعها أيام الغياب: يوم انتهى بلا حضور، وليس إجازة أسبوعية، وبعد أول تسجيل للموظف (نرجع ٣١ يوماً لمعرفته).
@@ -176,7 +181,7 @@ async function punch(){if(busy)return;snd('tap');
  if(LS.get('att_kid_'+me.uid,'')!==key.id)return sheet(`<h2>${t('حسابك مربوط بجوال آخر','Your account is linked to another phone')}</h2><p>${t('لكل موظف جوال واحد. إذا غيّرت جوالك أو حذفت بيانات المتصفح، اطلب من مشرفك «السماح بجوال جديد» من قسم «الموظفون»، ثم حاول مرة أخرى.','Each employee has one phone. If you changed it or cleared browser data, ask your supervisor to “Allow a new phone” under Employees, then try again.')}</p><div class="a"><button class="btn p" data-x>${t('حسناً','OK')}</button></div>`);
  const s=cur(),k=s&&s.live?'out':'in';
  if(k==='out'&&left(s)>0&&!punch.y)return sheet(`<h2>${t('تسجّل انصرافك الآن؟','Check out now?')}</h2><p>${t(`باقي ${dur(left(s))} على إكمال ١٢ ساعة.`,`${dur(left(s))} left to complete 12 hours.`)}</p><div class="a"><button class="btn p" id="y">${t('نعم، سجّل انصرافي','Yes, check me out')}</button><button class="btn" data-x>${t('تراجع','Go back')}</button></div>`,r=>$('#y',r).onclick=()=>{shut();punch.y=1;punch().finally(()=>punch.y=0)});
- busy=true;const b=$('#fp');b.classList.remove('on','full');$('#lft').textContent='';try{
+ busy=true;const b=$('#fp');b.classList.remove('on');try{
   if(!geo||Date.now()-geo.at>45000){st(t('جارٍ تحديد موقعك…','Finding your location…'));await locate()}
   const n=near();if(!n||!n.in||geo.acc>150){snd('no');busy=false;paint();paintLoc();toast($('#loc')?$('#loc').innerText:t('أنت خارج الموقع','You are outside the site'));return}
   const e=k==='in'&&!punch.e?skew(n.s.id,Date.now()):null;
