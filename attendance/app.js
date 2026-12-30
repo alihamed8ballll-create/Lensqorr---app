@@ -92,12 +92,11 @@ let etab='home',dn=0; /* dn: مؤقت علامة النجاح */
 const ETABS=()=>[['home','home',t('الرئيسية','Home')],['cal','cal',t('التقويم','Calendar')],['rep','rep',t('كشف الدوام','Timesheet')],['acc','me',t('حسابي','Account')]];
 function empView(){view='emp';const H1={cal:[t('التقويم','Calendar'),t('أيام دوامك خلال الشهر','Your work days this month')],rep:[t('كشف الدوام','Timesheet'),t('اعرضه أو اطبعه أو احفظه PDF','View it, print it or save it as PDF')],acc:[t('حسابي','Account'),'']}[etab];
  app.innerHTML=topBar()+(etab==='home'?`<main class="hm"><section class="hero dk"><div class="wrap"><div class="now"><h1 class="clk num" id="clk"></h1><p class="dt" id="dt"></p></div>
- <div class="lan" aria-hidden="true"></div><div class="wc" id="wc"><div class="wcf" id="wf"><div class="wch"><div><b id="cs" role="status"></b><span id="cu"></span></div><i><img src="eagle.svg" alt=""></i></div>
- <div class="wcw">${ava()}<div class="x"><b>${esc(me.n)}</b>${me.title?`<span>${esc(me.title)}</span>`:''}${me.site?`<span>${esc(me.site)}</span>`:''}</div></div>
- <div class="wct num" id="lft"></div><div class="bar" id="bar" aria-hidden="true"></div>
- <div class="wcb"><button class="loc" id="loc"></button><button class="flp" data-f>${ic('flip')}${t('ظهر البطاقة','Back')}</button></div></div>
+ <div class="wc" id="wc"><div class="wcf" id="wf"><div class="wch"><div><b id="cs" role="status"></b><span id="cu"></span></div><img src="eagle.svg" alt=""></div>
+ <div class="wcw">${ava()}<div class="x"><b>${esc(me.n)}</b>${me.title?`<span>${esc(me.title)}</span>`:''}<button class="loc" id="loc"></button></div><img class="thk" src="tahakom.png" alt="${t('تحكم','Tahakom')}"></div>
+ <div class="wct num" id="lft"></div>${bar128('SF'+me.uid.slice(0,8).padEnd(8,'0'))}</div>
  <div class="wcf bk2" id="wb" inert></div></div>
- <button class="fp" id="fp" disabled><span class="fpi" id="fpi">${fpS()}</span><span class="fpt"><b id="act"></b><small id="how"></small></span></button><p class="sub" id="sub" role="status"></p></div></section>
+ <button class="fp" id="fp" disabled><span class="fpi" id="fpi">${fpS()}</span><span class="fpt"><b id="act"></b><small id="how"></small></span></button><p class="sub" id="sub" role="status"></p><button class="flp" id="flp"></button></div></section>
  <div class="wrap"><section id="log"></section><div class="mth"><span>${t('طريقة التسجيل','Check-in method')}</span>${waySeg()}</div></div></main>`
  :`<main><section class="sh dk"><div class="wrap"><h1>${H1[0]}</h1><p>${H1[1]}</p></div></section><section class="sec wrap" id="bd"></section></main>`)+nav(ETABS(),etab);
  $$('[data-t]').forEach(b=>b.onclick=()=>{if(etab===b.dataset.t||(busy&&!dn))return;if(dn){clearTimeout(dn);dn=0;busy=false}etab=b.dataset.t;scrollTo(0,0);empView()});
@@ -105,31 +104,38 @@ function empView(){view='emp';const H1={cal:[t('التقويم','Calendar'),t('�
 function epage(){({cal:eCal,rep:eRep,acc:account}[etab]||(()=>{}))()}
 function clock(){const c=$('#clk');if(!c)return;const p=new Intl.DateTimeFormat(loc(),{...TZ,hour:'numeric',minute:'2-digit',hour12:true}).formatToParts(Date.now()),g=x=>(p.find(y=>y.type===x)||{}).value||'';
  const h=`<span dir="ltr">${g('hour')}:${g('minute')}</span><small>${g('dayPeriod')}</small>`;if(c.innerHTML!==h)c.innerHTML=h;$('#dt').textContent=dy(Date.now());ring();}
-/* بطاقة العمل: لونها وعنوانها من حالة الموظف الآن، و١٢ خانة ثابتة، كل خانة ساعة */
+/* باركود Code 128: رمز بطاقة ثابت لكل موظف، بلا رقم جوال ولا بيانات شخصية */
+const C128='212222222122222221121223121322131222122213122312132212221213221312231212112232122132122231113222123122123221223211221132221231213212223112312131311222321122321221312212322112322211212123212321232121111323131123131321112313132113132311211313231113231311112133112331132131113123113321133121313121211331231131213113213311213131311123311321331121312113312311332111314111221411431111111224111422121124121421141122141221112214112412122114122411142112142211241211221114413111241112134111111242121142121241114212124112124211411212421112421211212141214121412121111143111341131141114113114311411113411311113141114131311141411131211412211214211232';
+function bar128(x){const v=[104,...[...x].map(c=>c.charCodeAt(0)-32)],k=v.reduce((a,n,i)=>a+n*(i||1),0)%103;let p=0,d='';
+ [...[...v,k].map(n=>C128.slice(n*6,n*6+6)).join('')+'2331112'].forEach((w,i)=>{if(i%2===0)d+=`M${p} 0h${w}v40h-${w}z`;p+=+w});
+ return `<svg class="bc" viewBox="0 0 ${p} 40" preserveAspectRatio="none" shape-rendering="crispEdges" role="img" aria-label="${t('باركود بطاقتك','Your card barcode')}"><path d="${d}"/></svg>`}
+/* بطاقة العمل: أخضر في الدوام، أزرق بعد الانصراف، أصفر إجازة، أحمر غياب، ورمادي قبل الحضور */
 let hrK='',flipd=false;
 function cardS(){const n=Date.now(),s=mine&&cur(),L=all().slice().sort((x,y)=>eff(y)-eff(x))[0],w=(near()||{}).s||(sites||[]).find(x=>L&&x.id===L.sid),o=OFF.get(me.uid+'_'+dk(n).slice(0,7)),hr=w&&(w.sh||[]).length?t('وردية ١٢ ساعة','12-hour shift'):'';
- if(!mine)return {c:'wait',h:t('جارٍ التجهيز…','Getting ready…'),u:'',T:[],p:0};
- if(s&&s.live){const r=left(s);return {c:s.late?'late':'on',s,h:t('على رأس العمل','On duty'),u:s.late?t(`متأخر ${dur(s.late*MIN)}`,`Late ${dur(s.late*MIN)}`):t('وردية ١٢ ساعة','12-hour shift'),T:[[t('حضرت','In'),tm(s.ts)],[t('تخلص','Ends'),tm(s.ts+DAY)],r>0?[t('الباقي','Left'),dur(r)]:[t('الدوام','Shift'),t('اكتمل','Complete')]],p:Math.min(12,(n-s.ts)/H)}}
- if(s&&s.i&&s.o&&n-eff(s.o)<8*H)return {c:'done',h:t('انصرفت','Checked out'),u:t('وردية ١٢ ساعة','12-hour shift'),T:[[t('حضرت','In'),tm(s.ts)],[t('انصرفت','Out'),tm(eff(s.o))],[t('المدة','Worked'),dur(s.ms)]],p:Math.min(12,s.ms/H)};
- if(o&&o.includes(+dk(n).slice(8)))return {c:'rest',h:t('يوم راحتك','Your day off'),u:WOFF(),T:[],p:0};
- const k=w&&skew(w.id,n);if(!k)return {c:'wait',h:t('بانتظار الحضور','Waiting for check-in'),u:hr,T:[],p:0};
+ if(!mine)return {c:'wait',h:t('جارٍ التجهيز…','Getting ready…'),u:'',T:[]};
+ if(s&&s.live){const r=left(s);return {c:'on',s,h:t('على رأس العمل','On duty'),u:s.late?t(`متأخر ${dur(s.late*MIN)}`,`Late ${dur(s.late*MIN)}`):t('وردية ١٢ ساعة','12-hour shift'),T:[[t('الحضور','In'),tm(s.ts),'i'],[t('الانصراف','Out'),tm(s.ts+DAY),'o'],r>0?[t('الباقي من ١٢','Left of 12h'),dur(r)]:[t('١٢ ساعة','12 hours'),t('اكتملت','Complete')]]}}
+ if(s&&s.i&&s.o&&n-eff(s.o)<8*H)return {c:'done',h:t('انصرفت','Checked out'),u:t('وردية ١٢ ساعة','12-hour shift'),T:[[t('الحضور','In'),tm(s.ts),'i'],[t('الانصراف','Out'),tm(eff(s.o)),'o'],[t('المدة','Worked'),dur(s.ms)]]};
+ if(o&&o.includes(+dk(n).slice(8)))return {c:'rest',h:t('إجازة','Day off'),u:WOFF(),T:[]};
+ /* غائب: اليوم يوم دوام محدد، ومضت ٤ ساعات على آخر وردية فيه، ولا يوجد حضور */
+ if(o&&w&&(w.sh||[]).length&&L){const a=d0(n),z=Math.max(...w.sh.map(x=>{const q=x.split(':');return a+q[0]*H+q[1]*MIN}));if(n-z>4*H&&!sessions(all()).some(x=>x.i&&x.ts>=a))return {c:'abs',h:t('غائب','Absent'),u:t('لم تسجّل حضورك اليوم','No check-in today'),T:[]}}
+ const k=w&&skew(w.id,n);if(!k)return {c:'wait',h:t('بانتظار الحضور','Waiting for check-in'),u:hr,T:[]};
  /* الوردية القادمة، أو التي بدأت قبل أقل من ٤ ساعات */
  const d=k.d<240?k.d:Math.max(...w.sh.map(x=>{const q=x.split(':'),z=new Date(n+3*H);return (z.getUTCHours()*60+z.getUTCMinutes()-(+q[0]*60+ +q[1])+1440)%1440-1440})),b=Math.floor(n/MIN)*MIN-d*MIN;
- return {c:'wait',h:t('بانتظار الحضور','Waiting for check-in'),u:hr,T:[[t('تبدأ','Starts'),tm(b)],[t('تنتهي','Ends'),tm(b+DAY)],d<0?[t('باقي عليها','Starts in'),dur(-d*MIN)]:[t('بدأت قبل','Started'),d?dur(d*MIN):t('الآن','now')]],p:0}}
-function ring(f){const g=$('#bar'),c=$('#wc');if(!g||(busy&&!f))return;const z=cardS(),k='wc '+z.c+(flipd?' fl':''),set=(q,h)=>{const e=$(q);if(e._h!==h){e._h=h;e.innerHTML=h}};
- if(c.className!==k)c.className=k;$('#fp').classList.toggle('on',!f&&!!z.s);
- set('#cs',z.h);set('#cu',esc(z.u));set('#lft',z.T.map(x=>`<div><span>${x[0]}</span><b>${x[1]}</b></div>`).join(''));
- set('#bar',Array.from({length:12},(_,i)=>`<i><u style="transform:scaleX(${Math.max(0,Math.min(1,z.p-i)).toFixed(2)})"></u></i>`).join(''));
+ return {c:'wait',h:t('بانتظار الحضور','Waiting for check-in'),u:hr,T:[[t('تبدأ','Starts'),tm(b)],[t('تنتهي','Ends'),tm(b+DAY)],d<0?[t('باقي عليها','Starts in'),dur(-d*MIN)]:[t('بدأت قبل','Started'),d?dur(d*MIN):t('الآن','now')]]}}
+function ring(f){const c=$('#wc');if(!c||(busy&&!f))return;const z=cardS(),k='wc '+z.c+(flipd?' fl':''),set=(q,h)=>{const e=$(q);if(e._h!==h){e._h=h;e.innerHTML=h}};
+ if(c.className!==k)c.className=k;$('#fp').classList.toggle('on',f?z.c==='done':!!z.s);
+ set('#cs',z.h);set('#cu',esc(z.u));set('#lft',z.T.map(x=>`<div><span>${x[0]}</span><b class="${x[2]||''}">${x[1]}</b></div>`).join(''));
  const s=z.s;if(!s){hrK='';return}
  const h=Math.floor((Date.now()-s.ts)/H),q=s.ts+'|'+h;if(hrK&&hrK!==q&&hrK.startsWith(s.ts+'|')&&h<=12&&!document.hidden){snd('tap');toast(h===12?t('أكملت ١٢ ساعة. لا تنسَ تسجيل انصرافك.','12 hours complete. Remember to check out.'):t(`مرّت ساعة. باقي على دوامك ${dur(left(s))}.`,`Another hour done. ${dur(left(s))} left.`))}hrK=q}
 /* ظهر البطاقة: الأسبوع الحالي وملخص الشهر والراحة القادمة */
 function rear(){const b=$('#wb');if(!b)return;const n=Date.now(),td=dk(n),a=d0(n)-new Date(td+'T00:00:00Z').getUTCDay()*24*H,A=sessions(all()),W=cut(A,a,a+7*24*H,me.uid),M=mine&&cut(A,m0(td.slice(0,7)),d0(n)+24*H,me.uid),z=M&&sum(M),off=d=>{const o=OFF.get(me.uid+'_'+d.slice(0,7));return !!o&&o.includes(+d.slice(8))};
  let nx='';for(let i=1;i<32&&!nx;i++){const d=n+i*24*H;if(off(dk(d)))nx=dy(d)}
  const D=(lang==='en'?['Sun','Mon','Tue','Wed','Thu','Fri','Sat']:['أحد','اثنين','ثلاثاء','أربعاء','خميس','جمعة','سبت']).map((x,i)=>{const d=dk(a+i*24*H),S=W.filter(s=>dk(s.ts)===d),k=S.length?S.some(s=>s.miss||s.late)?'w':'o':W.ab.has(d)?'n':off(d)?'v':'',T={o:['✓',t('حضور','Worked')],w:['!',t('تأخير أو بدون انصراف','Late or no check-out')],n:['✕',ABS()],v:[t('راحة','Off'),WOFF()],'':['–',t('لا يوجد','None')]}[k];return `<li class="${k}${d===td?' td':''}"><b aria-hidden="true">${T[0]}</b><span>${x}</span><em class="vh">${T[1]}</em></li>`}).join('');
- const R=(x,y,c)=>`<div><dt>${x}</dt><dd class="num ${c||''}">${y}</dd></div>`,h=`<h2>${t('أسبوعك','Your week')}</h2><ul class="wk">${D}</ul><dl>${z?R(t('دوام هذا الشهر','Days this month'),t(`${N(z.d)} يوم`,`${z.d}`))+R(t('ساعات العمل','Hours worked'),dur(z.h))+R(t('التأخير','Late'),z.lt?`${t(z.lt===1?'مرة':z.lt===2?'مرتان':`${N(z.lt)} ${z.lt<11?'مرات':'مرة'}`,`${z.lt}×`)}${t('، ',', ')}${dur(z.lm*MIN)}`:t('لا يوجد','None'),z.lt?'w':''):''}${R(t('الراحة القادمة','Next day off'),nx||t('لم يحددها المشرف','Not set yet'),nx?'v':'')}</dl><button class="flp" data-f>${ic('flip')}${t('وجه البطاقة','Front')}</button>`;
- if(b._h===h)return;b._h=h;b.innerHTML=h;$('[data-f]',b).onclick=flip}
-function flip(){flipd=!flipd;rear();snd('tap');const c=$('#wc'),f=$('#wf'),b=$('#wb');c.classList.toggle('fl',flipd);f.inert=flipd;b.inert=!flipd;$('[data-f]',flipd?b:f).focus({preventScroll:true})}
-function flipOn(){const c=$('#wc');flipd=false;$('[data-f]',c).onclick=flip;let x=null,y=0;c.addEventListener('touchstart',e=>{x=e.touches.length===1?e.touches[0].clientX:null;y=e.touches[0].clientY},{passive:true});c.addEventListener('touchend',e=>{if(x===null)return;const q=e.changedTouches[0],dx=q.clientX-x;if(Math.abs(dx)>50&&Math.abs(dx)>2*Math.abs(q.clientY-y))flip();x=null},{passive:true})}
+ const R=(x,y,c)=>`<div><dt>${x}</dt><dd class="num ${c||''}">${y}</dd></div>`,h=`<h2>${t('أسبوعك','Your week')}</h2><ul class="wk">${D}</ul><dl>${z?R(t('دوام هذا الشهر','Days this month'),t(`${N(z.d)} يوم`,`${z.d}`))+R(t('ساعات العمل','Hours worked'),dur(z.h))+R(t('التأخير','Late'),z.lt?`${t(z.lt===1?'مرة':z.lt===2?'مرتان':`${N(z.lt)} ${z.lt<11?'مرات':'مرة'}`,`${z.lt}×`)}${t('، ',', ')}${dur(z.lm*MIN)}`:t('لا يوجد','None'),z.lt?'w':''):''}${R(t('الراحة القادمة','Next day off'),nx||t('لم يحددها المشرف','Not set yet'),nx?'v':'')}</dl>`;
+ if(b._h===h)return;b._h=h;b.innerHTML=h}
+const flpT=()=>{$('#flp').innerHTML=ic('flip')+(flipd?t('وجه البطاقة','Card front'):t('ظهر البطاقة','Card back'))};
+function flip(){flipd=!flipd;rear();snd('tap');$('#wc').classList.toggle('fl',flipd);$('#wf').inert=flipd;$('#wb').inert=!flipd;flpT()}
+function flipOn(){const c=$('#wc');flipd=false;flpT();$('#flp').onclick=flip;let x=null,y=0;c.addEventListener('touchstart',e=>{x=e.touches.length===1?e.touches[0].clientX:null;y=e.touches[0].clientY},{passive:true});c.addEventListener('touchend',e=>{if(x===null)return;const q=e.changedTouches[0],dx=q.clientX-x;if(Math.abs(dx)>50&&Math.abs(dx)>2*Math.abs(q.clientY-y))flip();x=null},{passive:true})}
 function paint(){if(view!=='emp'||busy)return;if(etab!=='home'){if(etab!=='acc')epage();return}const b=$('#fp'),s=mine&&cur(),out=s&&s.live;
  if(!mine||key===undefined){b.disabled=true;$('#act').textContent=t('جارٍ التجهيز…','Getting ready…');$('#sub').textContent=''}
  else{b.disabled=false;b.className='fp';$('#act').textContent=out?t('تسجيل الانصراف','Check out'):t('تسجيل الحضور','Check in');$('#sub').textContent=''}
@@ -199,7 +205,7 @@ async function punch(){if(busy)return;snd('tap');
  if(LS.get('att_kid_'+me.uid,'')!==key.id)return sheet(`<h2>${t('حسابك مربوط بجوال آخر','Your account is linked to another phone')}</h2><p>${t('لكل موظف جوال واحد. إذا غيّرت جوالك أو حذفت بيانات المتصفح، اطلب من مشرفك «السماح بجوال جديد» من قسم «الموظفون»، ثم حاول مرة أخرى.','Each employee has one phone. If you changed it or cleared browser data, ask your supervisor to “Allow a new phone” under Employees, then try again.')}</p><div class="a"><button class="btn p" data-x>${t('حسناً','OK')}</button></div>`);
  const s=cur(),k=s&&s.live?'out':'in';
  if(k==='out'&&left(s)>0&&!punch.y)return sheet(`<h2>${t('تسجّل انصرافك الآن؟','Check out now?')}</h2><p>${t(`باقي ${dur(left(s))} على إكمال ١٢ ساعة.`,`${dur(left(s))} left to complete 12 hours.`)}</p><div class="a"><button class="btn p" id="y">${t('نعم، سجّل انصرافي','Yes, check me out')}</button><button class="btn" data-x>${t('تراجع','Go back')}</button></div>`,r=>$('#y',r).onclick=()=>{shut();punch.y=1;punch().finally(()=>punch.y=0)});
- busy=true;const b=$('#fp');b.classList.remove('on');try{
+ busy=true;const b=$('#fp');try{
   if(!geo||Date.now()-geo.at>45000){st(t('جارٍ تحديد موقعك…','Finding your location…'));await locate()}
   const n=near();if(!n||!n.in||geo.acc>150){snd('no');busy=false;paint();paintLoc();toast($('#loc')?$('#loc').innerText:t('أنت خارج الموقع','You are outside the site'));return}
   const e=k==='in'&&!punch.e?skew(n.s.id,Date.now()):null;
