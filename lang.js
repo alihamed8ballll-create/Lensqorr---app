@@ -197,6 +197,7 @@ var K='saif_lang',D={},RAW=`
 ابحث في الأسئلة = Search questions
 طلب إجازة سنوية = Annual leave request
 أعطال المركبات = Vehicle faults
+متأخر = Late
 حدّد يوم البداية = Pick a start date
 ويوم النهاية = and an end date
 ثم أرسل الطلب = Send the request
