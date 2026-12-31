@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+</head>
+<body>
+<title>تصريح خروج مركبة</title>
+<meta name="claude:search" content="نموذج عربي لتصريح خروج مركبة: بيانات ضابط الأمن والمركبة وسبب الخروج وأوقاته، مع معاينة وحفظ PDF وإرسال.">
+<style>
+
+:root{--bg:#f4f0f4;--card:#fff;--tx:#2a1527;--mu:#6e5a6a;--br:#decfdb;--pr:#55274d;--pr2:#f0e4ee;--tl:#62c3bb;--ok:#17766d;--ok2:#d8f1ee;--onpr:#fff;--bad:#c23b2e;--bad2:#fbe3df;--no:#a8680c;--no2:#fcefd6;--ink:#3b1a35;--inkt:#fff;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#150d14;--card:#221520;--tx:#f1e6ef;--mu:#b49fb0;--br:#3b2a38;--pr:#e0a8d6;--pr2:#3a2336;--ok:#6fdccf;--ok2:#12403c;--onpr:#1a0b17;--bad:#ff8a7c;--bad2:#4a1f1b;--no:#f0b95c;--no2:#44330f;--ink:#12080f;--inkt:#f1e6ef;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#150d14;--card:#221520;--tx:#f1e6ef;--mu:#b49fb0;--br:#3b2a38;--pr:#e0a8d6;--pr2:#3a2336;--ok:#6fdccf;--ok2:#12403c;--onpr:#1a0b17;--bad:#ff8a7c;--bad2:#4a1f1b;--no:#f0b95c;--no2:#44330f;--ink:#12080f;--inkt:#f1e6ef;color-scheme:dark}
+*{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--tx);font-family:Noto Kufi Arabic,system-ui,sans-serif;font-size:16px;line-height:1.5;padding-bottom:88px}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--ink);z-index:10}
+header{background:var(--ink);color:var(--inkt);padding:14px 16px 12px;position:sticky;top:env(safe-area-inset-top,0px);z-index:9}
+.row{display:flex;align-items:center;gap:10px}
+header h1{font-size:17px;margin:0;font-weight:800;flex:1}
+.ring{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:13px;background:conic-gradient(var(--tl) var(--p,0%),rgba(255,255,255,.18) 0)}
+.ring span{width:36px;height:36px;border-radius:50%;background:var(--ink);display:grid;place-items:center}
+.meta{display:flex;gap:6px;margin-top:10px;flex-wrap:wrap;font-size:13px}
+.meta input,.meta select{background:rgba(255,255,255,.12);color:inherit;border:0;border-radius:99px;padding:3px 12px;font:inherit;font-weight:500}
+.meta select option{color:#000}
+.tabs{display:flex;gap:4px;margin-top:12px}
+.tabs button{flex:1;border:0;background:rgba(255,255,255,.1);color:var(--inkt);padding:8px 2px;border-radius:10px;font:inherit;font-size:14px;font-weight:700}
+.tabs button.on{background:var(--tl);color:#1a0b17}
+main{padding:14px;max-width:640px;margin:0 auto}
+.card{background:var(--card);border:1px solid var(--br);border-radius:16px;padding:14px;margin-bottom:12px}
+.card h2{font-size:16px;margin:0 0 10px;font-weight:800}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:10px}.g2:has(input[type=date]){grid-template-columns:minmax(0,1fr)}.g2>*{min-width:0}input[type=date]{min-width:0;max-width:100%;box-sizing:border-box}
+label{display:block;font-size:13px;color:var(--mu);margin-bottom:3px;font-weight:500}
+input[type=text],input[type=number],input:not([type]),select.f{width:100%;padding:11px 12px;border:1.5px solid var(--br);border-radius:12px;background:var(--bg);color:var(--tx);font:inherit}
+input:focus,select:focus,button:focus-visible{outline:2px solid var(--pr);outline-offset:1px}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{border:1.5px solid var(--br);background:var(--bg);color:var(--tx);border-radius:99px;padding:8px 16px;font:inherit;font-weight:500}
+.chip.on{background:var(--pr);border-color:var(--pr);color:var(--onpr);font-weight:700}
+.lnk{border:0;background:none;color:var(--pr);font:inherit;font-weight:700;padding:4px}
+pre{white-space:pre-wrap;font:inherit;font-size:14px;background:var(--bg);border-radius:12px;padding:12px;margin:0;max-height:260px;overflow:auto}
+.btn{width:100%;border:0;border-radius:14px;padding:14px;font:inherit;font-weight:800;font-size:16px;background:var(--pr);color:var(--onpr);margin-top:8px}
+.btn.alt{background:var(--card);color:var(--tx);border:1.5px solid var(--br)}
+nav{position:fixed;inset:auto 0 0;background:var(--card);border-top:1px solid var(--br);padding:10px 14px calc(10px + env(safe-area-inset-bottom,0px));display:flex;gap:10px;z-index:9}
+nav .btn{margin:0;flex:1}
+.toast{position:fixed;bottom:96px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--inkt);padding:10px 18px;border-radius:99px;font-weight:700;z-index:20}
+.warn{color:var(--bad);font-weight:700;font-size:13px}
+.meta input,.meta select{color-scheme:dark}
+.ov{position:fixed;inset:0;z-index:15;background:var(--bg);overflow:auto;padding:0 12px 96px}
+.ov img{width:100%;display:block;border:1px solid var(--br);background:#fff;margin-bottom:10px}
+.ovh{position:sticky;top:0;background:var(--bg);display:flex;justify-content:space-between;align-items:center;padding:calc(12px + env(safe-area-inset-top,0px)) 2px 10px;font-size:18px;z-index:2}
+.ovb{position:fixed;inset:auto 0 0;background:var(--card);border-top:1px solid var(--br);padding:10px 14px calc(10px + env(safe-area-inset-bottom,0px));display:flex;gap:10px}
+.ovb .btn{margin:0;flex:1}
+.logo{height:46px;background:#fff;border-radius:10px;padding:3px 7px;display:block}
+
+.chips.w .chip{flex:1 1 100%;text-align:center;border-radius:12px;padding:12px 14px;line-height:1.5}
+.pics{display:grid;gap:12px}
+.pic{position:relative;border:1.5px solid var(--br);border-radius:12px;background:var(--bg);overflow:hidden}
+.pic img{width:100%;height:auto;display:block;max-height:70vh;object-fit:contain;background:#000}
+.pic button{position:absolute;top:8px;inset-inline-start:8px;border:0;border-radius:99px;background:rgba(0,0,0,.65);color:#fff;font:inherit;font-weight:700;padding:6px 14px}
+.up{position:relative;display:grid;place-items:center;text-align:center;border:2px dashed var(--pr);border-radius:12px;color:var(--pr);font-weight:800;padding:26px 10px;margin-top:10px;background:var(--pr2)}
+.up input{position:absolute;inset:0;opacity:0;width:100%;height:100%}
+.zoom{position:fixed;inset:0;background:#000;z-index:30;display:grid;place-items:center;overflow:auto}
+.zoom img{max-width:100%;max-height:100%}
+.eg{height:40px;width:auto;flex:none}
+#pdf{position:fixed;left:-10000px;top:0}
+#pdf .pg{width:794px;min-height:1123px;background:#fff;color:#111;padding:28px 34px 48px;direction:rtl;font-family:Noto Kufi Arabic,sans-serif;font-size:15px;position:relative}
+#pdf table{width:100%;border-collapse:collapse;margin-bottom:14px}
+#pdf td,#pdf th{border:1px solid #999;padding:7px 10px;text-align:right}
+#pdf .k{background:#f3eff3;font-weight:700;width:22%}
+#pdf .hd{display:flex;align-items:center;justify-content:space-between;border-bottom:3px solid #62c3bb;padding-bottom:8px;margin-bottom:14px}
+#pdf .hd img{height:62px}#pdf h3{margin:0;font-size:20px;color:#55274d}
+#pdf .ph{text-align:center;margin-top:6px}#pdf .ph img{max-width:100%;max-height:600px;border:1px solid #999}
+#pdf .ft{position:absolute;bottom:14px;right:34px;left:34px;font-size:11px;color:#666;text-align:center}
+input[type=date],input[type=time]{width:100%;padding:11px 12px;border:1.5px solid var(--br);border-radius:12px;background:var(--bg);color:var(--tx);font:inherit;min-height:46px}
+.chips.h .chip{flex:1 1 0;text-align:center}
+
+#pdf ol{margin:6px 0 0;padding-inline-start:22px;line-height:2}#pdf ol li.r{color:#c23b2e;font-weight:700}
+.meta{display:none}
+:root{direction:rtl}
+
+canvas#sgn{width:100%;height:150px;border:1.5px dashed var(--pr);border-radius:12px;background:#fff;touch-action:none;display:block}
+.sg{display:flex;justify-content:space-between;align-items:center;margin:0 0 6px}
+.sgi{display:inline-flex;vertical-align:middle;margin-inline-end:6px}
+.sgi svg{width:22px;height:22px;stroke:var(--pr);fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+
+#pdf .cs{position:absolute;bottom:22px;right:34px;left:34px;display:flex;align-items:center;justify-content:center}
+#pdf .cn{flex:1;text-align:center;font-size:12px;color:#55274d;font-weight:700;line-height:1.7;padding:0 14px}
+#pdf .pg{padding-bottom:90px}
+</style>
+
+<header>
+  <div class="row"><img class="logo" alt="تحكم" src="__A:form-dc3095e7.jpg__"><img class="eg" alt="الرصد الآلي" src="__A:form-5190a21f.svg__"><div style="flex:1;min-width:0"><h1>تصريح خروج مركبة</h1><div style="font-size:13px;opacity:.85;font-weight:500">الرصد الآلي مكة المكرمة</div></div><div class="ring" id="ring"><span id="pct">0%</span></div></div>
+</header>
+<main>
+ <div class="card"><h2>اليوم والتاريخ</h2>
+  <div class="g2"><div><label for="day">اليوم</label><input type="text" id="day" readonly></div><div><label for="date">التاريخ</label><input type="date" data-k="date" id="date"></div></div>
+ </div>
+ <div class="card"><h2>بيانات ضابط الأمن</h2>
+  <label for="name">اسم ضابط الأمن</label><input type="text" data-k="name" id="name" placeholder="اكتب الاسم">
+  <div style="margin-top:10px"><label for="nid">رقم الهوية</label><input type="text" inputmode="numeric" maxlength="10" data-k="nid" id="nid" placeholder="رقم الهوية (10 أرقام)"><div class="warn" id="nidw"></div></div>
+  <div style="margin-top:10px"><label for="site">الموقع</label><input type="text" data-k="site" id="site" placeholder="اكتب اسم الموقع"></div>
+  <div style="margin-top:10px"><label for="prj">المشروع</label><input type="text" id="prj" value="الرصد الآلي" readonly></div>
+ </div>
+ <div class="card"><h2>بيانات المركبة</h2>
+  <label for="type">نوع المركبة</label><input type="text" data-k="type" id="type" placeholder="مثال: تويوتا هايلكس">
+  <div class="g2" style="margin-top:10px"><div><label for="pl">حروف اللوحة</label><input type="text" data-k="pl" id="pl" placeholder="أ ب ج"></div><div><label for="pn">أرقام اللوحة</label><input type="text" inputmode="numeric" data-k="pn" id="pn" placeholder="1234"></div></div>
+  <div class="g2" style="margin-top:10px"><div><label for="color">لون المركبة</label><input type="text" data-k="color" id="color" placeholder="أبيض"></div><div><label for="model">موديل المركبة</label><input type="text" inputmode="numeric" data-k="model" id="model" placeholder="2024"></div></div>
+ </div>
+ <div class="card"><h2>سبب خروج المركبة</h2><div class="chips h" id="why"></div>
+  <div id="tms"><div class="g2" style="margin-top:10px"><div><label for="out">وقت خروج المركبة</label><input type="time" data-k="out" id="out"></div><div><label for="in" id="inl">وقت رجوع المركبة</label><input type="time" data-k="in" id="in"></div></div>
+  <label style="margin-top:6px">وقت الرجوع اختياري، ويمكن كتابته لاحقاً.</label></div>
+ </div>
+ <div class="card" id="trf" hidden><style>#trf[hidden]{display:none!important}.tf{margin-top:12px}.geo{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:46px;margin-top:8px;border:1px solid #b08d4c;border-radius:12px;background:#f8f1e1;color:#55274d;font:inherit;font-size:15px;font-weight:700}.geo svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8}#tc1,#tc2{direction:ltr;text-align:right}.mp{margin-top:10px;border:1px solid var(--br);border-radius:12px;overflow:hidden}.mp .mv{position:relative;display:block;height:200px;background:#e9e5dc}.mp .mv{overflow:hidden;direction:ltr}.mp .mv img{position:absolute;width:256px;height:256px;max-width:none}.mp .mv svg{position:absolute;left:50%;top:50%;width:38px;height:46px;margin:-45px 0 0 -19px;filter:drop-shadow(0 2px 3px rgba(0,0,0,.45))}.mp .mv i{position:absolute;right:0;bottom:0;padding:0 6px;background:rgba(255,255,255,.85);color:#333;font:11px/18px sans-serif}.mp .ml{display:flex;align-items:center;justify-content:center;min-height:48px;background:#55274d;color:#fff;font-size:15px;font-weight:700;text-decoration:none}#pk{position:fixed;inset:0;z-index:40;display:flex;flex-direction:column;background:var(--card)}#pk .pt{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 16px;font-size:16px;font-weight:700}#pk .pt button{border:1px solid var(--br);border-radius:10px;background:none;color:inherit;font:inherit;font-size:15px;min-height:44px;padding:0 16px}#pkm{flex:1;min-height:0;direction:ltr;background:#e9e5dc}#pkm .leaflet-control-zoom a{width:44px;height:44px;line-height:42px;font-size:24px}#pk .pb{padding:10px 16px calc(12px + env(safe-area-inset-bottom,0px))}#pk .pb p{margin:0 0 8px;text-align:center;font-size:15px}#pk .pr{display:flex;gap:10px}#pk .pr button{flex:1;min-height:54px;border-radius:14px;border:1px solid #b08d4c;background:#f8f1e1;color:#55274d;font:inherit;font-size:16px;font-weight:700}#pk .pr #pkok{flex:2;background:#55274d;border-color:#55274d;color:#fff}#pk .pr #pkok:disabled{opacity:.4}.mp p{margin:0;padding:10px 14px;font-size:14px}.thint{display:block;font-size:13px;color:var(--mu);margin-top:5px}</style><h2>بيانات نقل النظام</h2>
+  <div class="g2"><div><label for="tcity">المدينة</label><input type="text" id="tcity" value="مكة المكرمة" readonly></div><div><label for="tplate">رقم اللوحة</label><input type="text" id="tplate" readonly placeholder="من بيانات المركبة"></div></div>
+  <div class="tf"><label for="t1">الموقع الحالي</label><input type="text" data-k="t1" id="t1" placeholder="اكتب اسم الموقع الحالي" autocomplete="off"></div><div class="tf"><label for="tc1">إحداثيات الموقع الحالي</label><input type="text" data-k="tc1" id="tc1" placeholder="21.360574, 39.812345" autocomplete="off"></div><button type="button" class="geo" data-geo="tc1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s7-6 7-11.500a7 7 0 0 0-14 0C5 15 12 21 12 21z"/><circle cx="12" cy="9.500" r="2.500"/></svg><span>تحديد موقعي الآن</span></button><div class="mp" id="mp_tc1" hidden></div><div class="tf"><label for="t2">الموقع الجديد</label><input type="text" data-k="t2" id="t2" placeholder="اكتب اسم الموقع الجديد" autocomplete="off"></div><div class="tf"><label for="tc2">إحداثيات الموقع الجديد</label><input type="text" data-k="tc2" id="tc2" placeholder="تنكتب تلقائياً من الخريطة" autocomplete="off"></div><button type="button" class="geo" id="pick"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4L3 6.500v13.500l6-2.500 6 2.500 6-2.500V4l-6 2.500zM9 4v13.500M15 6.500V20"/></svg><span>اختيار الموقع من الخريطة</span></button><small class="thint">اضغط على المكان في الخريطة وتنكتب الإحداثيات تلقائياً، أو اكتبها بنفسك.</small><div class="mp" id="mp_tc2" hidden></div><div class="tf"><label for="trep">اسم ممثل العميل طالب النقل</label><input type="text" data-k="trep" id="trep" placeholder="اكتب الاسم" autocomplete="off"></div><div class="tf"><label for="tt">وقت استلام التوجيه</label><input type="time" data-k="tt" id="tt"></div>
+  <div class="tf"><label for="to1">رقم العداد وقت الانطلاق (كم)</label><input type="text" data-k="to1" id="to1" placeholder="مثال: 14450" autocomplete="off" inputmode="numeric" maxlength="7"></div><div class="tf"><label for="to2">رقم العداد وقت الوصول (كم)</label><input type="text" data-k="to2" id="to2" placeholder="مثال: 14480" autocomplete="off" inputmode="numeric" maxlength="7"></div><small class="thint">عداد الوصول اختياري، ويمكن كتابته لاحقاً.</small><div class="tf"><label for="tdrv">اسم قائد المركبة</label><input type="text" data-k="tdrv" id="tdrv" placeholder="اكتب الاسم" autocomplete="off"></div><div class="tf"><label for="tjob">الرقم الوظيفي</label><input type="text" data-k="tjob" id="tjob" placeholder="اكتب الرقم الوظيفي" autocomplete="off" inputmode="numeric" maxlength="10"></div></div>
+ <div class="card"><h2>المشرف المناوب</h2><div class="chips w" id="sups"></div></div>
+ <div class="card"><h2><span class="sgi"><svg viewBox="0 0 24 24"><path d="M3 21c3-1 5-1 6-3 1-2-2-3 0-5 2-2 4 0 6-2l3-3"/><path d="M14 7l3-3 3 3-3 3z"/><path d="M3 21h18" stroke-dasharray="1 3"/></svg></span>التوقيع</h2><div class="sg"><label>وقّع بإصبعك داخل المربع (توقيع ضابط الأمن)</label><button class="lnk" id="sgc" type="button">مسح</button></div><canvas id="sgn"></canvas></div>
+
+</main>
+<nav><button class="btn" id="go">معاينة، حفظ وإرسال</button></nav>
+<div id="pdf"></div>
+<script>(function(){var L=[['tk_lib_h2c','https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js'],['tk_lib_pdf','https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js']];L.forEach(function(l){var c=null;try{c=localStorage.getItem(l[0])}catch(e){}if(c){try{var q=document.createElement('script');q.text=c;document.head.appendChild(q);return}catch(e){}}var s=document.createElement('script');s.src=l[1];s.onload=function(){try{fetch(l[1]).then(function(r){return r.text()}).then(function(t){try{localStorage.setItem(l[0],t)}catch(e){}}).catch(function(){})}catch(e){}};document.head.appendChild(s)})})()</script>
+
+<script>
+var LOGO=document.querySelector('.logo').src,EAGLE=document.querySelector('.eg').src;
+var $=function(i){return document.getElementById(i)};
+var SUP=['أحمد أبو راسين','سعد الحربي'],WHY=['تعبئة البنزين','تغيير موقع','نقل النظام'];
+var S={date:'',name:'',nid:'',site:'',type:'',pl:'',pn:'',color:'',model:'',why:'',out:'',in:'',sup:'',t1:'',tc1:'',t2:'',tc2:'',trep:'',tt:'',to1:'',to2:'',tdrv:'',tjob:''};
+var DL=null;if(window.claude&&claude.use)claude.use('downloads').then(function(d){DL=d}).catch(function(){});
+var DAYS=['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
+function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function toast(m){var t=document.createElement('div');t.className='toast';t.textContent=m;document.body.appendChild(t);setTimeout(function(){t.remove()},2200)}
+var REQ=[['date','التاريخ'],['name','اسم ضابط الأمن'],['nid','رقم الهوية'],['site','الموقع'],['type','نوع المركبة'],['pl','حروف اللوحة'],['pn','أرقام اللوحة'],['color','اللون'],['model','الموديل'],['why','سبب الخروج'],['out','وقت الخروج'],['sup','المشرف المناوب']];
+var TREQ=['t1','tc1','t2','tc2','trep','tt','to1','tdrv','tjob'];
+function isT(){return S.why===WHY[2]}
+function need(){return isT()?REQ.filter(function(r){return r[0]!=='out'}).concat(TREQ.map(function(k){return [k]})):REQ}
+function plate(){return [S.pl,S.pn].filter(Boolean).join('  /  ')}
+/* الموقع الحالي وقائد المركبة يُملآن من بيانات الضابط ما لم يغيّرهما الموظف */
+var TOWN={};function trf(){$('trf').hidden=!isT();$('tms').style.display=isT()?'none':'';$('tplate').value=plate();if(!isT())return;[['t1','site'],['tdrv','name']].forEach(function(m){if(!TOWN[m[0]]){S[m[0]]=S[m[1]];$(m[0]).value=S[m[1]]}})}
+function geoOk(v){var m=/^(-?\d{1,2}\.\d+), ?(-?\d{1,3}\.\d+)$/.exec(v);return !!m&&Math.abs(m[1])<=90&&Math.abs(m[2])<=180}
+document.addEventListener('input',function(e){var k=e.target.dataset.k;if(!/^t/.test(k||'')||k==='type'||k==='tt')return;TOWN[k]=1;var v=e.target.value.replace(/[٠-٩]/g,function(c){return c.charCodeAt(0)-1632});
+ if(k==='to1'||k==='to2'||k==='tjob')v=v.replace(/\D/g,'');else if(k==='tc1'||k==='tc2')v=v.replace(/٫/g,'.').replace(/،/g,',').replace(/[^\d.,\- ]/g,'').replace(/^ +/,'');else return;if(v!==e.target.value)e.target.value=v},true);
+document.addEventListener('click',function(e){var b=e.target.closest('[data-geo]');if(!b||b.disabled)return;var el=$(b.dataset.geo),sp=b.querySelector('span'),g=(parent.navigator||navigator).geolocation,end=function(m){b.disabled=false;sp.textContent='تحديد موقعي الآن';if(m)toast(m)};
+ if(!g){toast('تحديد الموقع غير متاح، اكتب الإحداثيات يدوياً');return}b.disabled=true;sp.textContent='جارٍ تحديد الموقع…';
+ g.getCurrentPosition(function(p){el.value=p.coords.latitude.toFixed(6)+', '+p.coords.longitude.toFixed(6);el.dispatchEvent(new Event('input',{bubbles:true}));if(el.classList.contains('miss'))unmiss(el);end('تم تحديد الموقع بدقة '+Math.round(p.coords.accuracy)+' متر')},function(x){end(x.code===1?'فعّل إذن الموقع لهذا البرنامج، أو اكتب الإحداثيات يدوياً':'تعذر تحديد الموقع، حاول مرة أخرى أو اكتبها يدوياً')},{enableHighAccuracy:true,timeout:15000,maximumAge:0})});
+/* خريطة بدبوس للتأكد، والضغط عليها يفتح خرائط Google على النقطة نفسها */
+var MPT={};function mapOf(k){var v=String(S[k]||'').trim(),b=$('mp_'+k),ok=isT()&&geoOk(v);if(!ok){clearTimeout(MPT[k]);b.hidden=true;b.innerHTML='';b.dataset.v='';return}if(b.dataset.v===v)return;b.dataset.v=v;clearTimeout(MPT[k]);
+ MPT[k]=setTimeout(function(){var a=v.split(','),y=+a[0],x=+a[1],u='https://www.google.com/maps/search/?api=1&query='+y+'%2C'+x,Z=17,n=Math.pow(2,Z),r=y*Math.PI/180,X=(x+180)/360*n,Y=(1-Math.log(Math.tan(r)+1/Math.cos(r))/Math.PI)/2*n,fx=Math.floor(X),fy=Math.floor(Y),t='';
+ for(var i=-2;i<=2;i++)for(var j=-1;j<=1;j++)t+='<img alt="" referrerpolicy="strict-origin-when-cross-origin" onerror="this.remove()" src="https://tile.openstreetmap.org/'+Z+'/'+(fx+i)+'/'+(fy+j)+'.png" style="left:calc(50% + '+Math.round((fx+i-X)*256)+'px);top:calc(50% + '+Math.round((fy+j-Y)*256)+'px)">';
+ b.innerHTML='<p>تأكد أن الدبوس على المكان الصحيح.</p><a class="mv" target="_blank" rel="noopener" aria-label="فتح الموقع في خرائط Google" href="'+u+'">'+t+'<svg viewBox="0 0 38 46"><path d="M19 45S36 29 36 18a17 17 0 0 0-34 0c0 11 17 27 17 27z" fill="#d93025" stroke="#fff" stroke-width="2"/><circle cx="19" cy="18" r="6" fill="#fff"/></svg><i>© OpenStreetMap</i></a><a class="ml" target="_blank" rel="noopener" href="'+u+'">فتح الموقع في خرائط Google</a>';b.hidden=false},500)}
+/* اختيار الموقع الجديد من الخريطة: ضغطة تنزّل الدبوس، وتنكتب الإحداثيات */
+function leaf(){return window.L&&L.map?Promise.resolve():new Promise(function(ok,no){var c=document.createElement('link');c.rel='stylesheet';c.href='leaflet/leaflet.css';document.head.appendChild(c);var q=document.createElement('script');q.src='leaflet/leaflet.js';q.onload=ok;q.onerror=no;document.head.appendChild(q)})}
+$('pick').onclick=async function(){var b=this;if($('pk')||b.disabled)return;b.disabled=true;try{await leaf()}catch(e){toast('تعذر فتح الخريطة، تأكد من الإنترنت');b.disabled=false;return}b.disabled=false;
+ var P=function(k){var v=String(S[k]||'').trim();return geoOk(v)?v.split(',').map(Number):null},old=P('tc2'),st=old||P('tc1')||[21.4225,39.8262],w=document.createElement('div'),mk=null;w.id='pk';w.setAttribute('role','dialog');w.setAttribute('aria-modal','true');w.setAttribute('aria-label','اختيار الموقع الجديد');
+ w.innerHTML='<div class="pt"><span>اختيار الموقع الجديد</span><button type="button" id="pkx">إغلاق</button></div><div id="pkm"></div><div class="pb"><p id="pkt" aria-live="polite">حرّك الخريطة، ثم اضغط على المكان لوضع الدبوس.</p><div class="pr"><button type="button" id="pkok" disabled>اعتماد الموقع</button><button type="button" id="pkme">موقعي</button></div></div>';document.body.appendChild(w);
+ var m=L.map('pkm',{center:st,zoom:old?17:15,attributionControl:true});m.attributionControl.setPrefix(false);L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,referrerPolicy:'strict-origin-when-cross-origin',attribution:'© OpenStreetMap'}).addTo(m);
+ var ic=L.divIcon({className:'',iconSize:[38,46],iconAnchor:[19,45],html:'<svg width="38" height="46" viewBox="0 0 38 46"><path d="M19 45S36 29 36 18a17 17 0 0 0-34 0c0 11 17 27 17 27z" fill="#d93025" stroke="#fff" stroke-width="2"/><circle cx="19" cy="18" r="6" fill="#fff"/></svg>'}),txt=function(){var c=mk.getLatLng().wrap();return c.lat.toFixed(6)+', '+c.lng.toFixed(6)},show=function(){$('pkt').innerHTML='<b dir="ltr">'+txt()+'</b>';$('pkok').disabled=false},put=function(c){if(mk)mk.setLatLng(c);else{mk=L.marker(c,{icon:ic,draggable:true,keyboard:false}).addTo(m);mk.on('drag',show)}show()};
+ if(old)put(old);m.on('click',function(e){put(e.latlng)});setTimeout(function(){m.invalidateSize()},60);
+ var close=function(){m.remove();w.remove()};$('pkx').onclick=close;
+ $('pkok').onclick=function(){var e=$('tc2');e.value=txt();close();e.dispatchEvent(new Event('input',{bubbles:true}));if(e.classList.contains('miss'))unmiss(e)};
+ $('pkme').onclick=function(){var g=(parent.navigator||navigator).geolocation;if(!g){toast('تحديد الموقع غير متاح');return}g.getCurrentPosition(function(p){if($('pk'))m.setView([p.coords.latitude,p.coords.longitude],17)},function(){toast('تعذر تحديد الموقع، تأكد من إذن الموقع')},{enableHighAccuracy:true,timeout:15000})}};
+function ltr(v){return String(v).trim().split(/, ?/).map(function(x){return '\u200E'+x+'\u200E'}).join(', ')}
+function trows(){return [['المدينة','مكة المكرمة'],['رقم اللوحة',plate()],['الموقع الحالي',S.t1],['إحداثيات الموقع الحالي',ltr(S.tc1)],['الموقع الجديد',S.t2],['إحداثيات الموقع الجديد',ltr(S.tc2)],['اسم ممثل العميل طالب النقل',S.trep],['وقت استلام التوجيه',S.tt],['رقم العداد وقت الانطلاق',S.to1],['رقم العداد وقت الوصول',S.to2||'—'],['اسم قائد المركبة',S.tdrv],['الرقم الوظيفي',S.tjob]]}
+function gurl(k){var a=S[k].trim().split(',');return 'https://www.google.com/maps/search/?api=1&query='+(+a[0])+'%2C'+(+a[1])}
+function ttbl(){var U={'الموقع الحالي':'tc1','إحداثيات الموقع الحالي':'tc1','الموقع الجديد':'tc2','إحداثيات الموقع الجديد':'tc2'};return '<table>'+trows().map(function(r){var k=U[r[0]];return '<tr><td class="k" style="width:34%">'+r[0]+'</td><td>'+(k&&geoOk(S[k].trim())?'<span class="gl" data-u="'+esc(gurl(k))+'" style="color:#0b57d0!important;font-weight:700;border-bottom:1.5px solid #0b57d0;padding-bottom:1px">'+esc(r[1])+'</span>':esc(r[1]))+'</td></tr>'}).join('')+'</table>'}
+function tpage(dd){return '<div class="pg">'+HDX('نموذج نقل النظام',dd)+SX('بيانات نقل النظام')+ttbl()+SIGX('توقيع ضابط الأمن')+FT()+'</div>'}
+function prog(){trf();mapOf('tc1');mapOf('tc2');var R=need(),k=R.filter(function(r){return S[r[0]]}).length,p=Math.round(k/R.length*100);$('ring').style.setProperty('--p',p+'%');$('pct').textContent=p+'%'}
+function chips(id,arr,key,att){$(id).innerHTML=arr.map(function(a,i){return '<button type="button" class="chip'+(a===S[key]?' on':'')+'" aria-pressed="'+(a===S[key])+'" data-'+att+'="'+i+'">'+a+'</button>'}).join('')}
+function dayName(d){return d?DAYS[new Date(d+'T12:00').getDay()]:''}
+function inLabel(){return S.why===WHY[1]?'وقت وصول المركبة':'وقت رجوع المركبة'}
+document.addEventListener('input',function(e){var k=e.target.dataset.k;if(k){S[k]=e.target.value;if(k==='date')$('day').value=dayName(S.date);prog()}});
+document.addEventListener('click',function(e){var b=e.target.closest('[data-w],[data-s]');if(!b)return;var d=b.dataset;
+ if(d.w!=null){S.why=WHY[+d.w];chips('why',WHY,'why','w');$('inl').textContent=inLabel()}else{S.sup=SUP[+d.s];chips('sups',SUP,'sup','s')}prog()});
+
+function SX(t){return '<div class="sx">'+t+'</div>'}
+function T4X(a){var rows=[],cur=[];a.forEach(function(x){if(x[2]){if(cur.length){rows.push(cur);cur=[]}rows.push([x])}else{cur.push(x);if(cur.length==2){rows.push(cur);cur=[]}}});if(cur.length)rows.push(cur);
+ return '<table class="t4x"><colgroup><col style="width:19%"><col style="width:31%"><col style="width:19%"><col style="width:31%"></colgroup>'+rows.map(function(r){return '<tr>'+r.map(function(x){return x[2]?'<td class="k" style="width:18%">'+x[0]+'</td><td colspan="3" style="white-space:pre-wrap">'+esc(x[1])+'</td>':'<td class="k" style="width:18%">'+x[0]+'</td><td style="width:32%">'+esc(x[1])+'</td>'}).join('')+(r.length==1&&!r[0][2]?'<td class="k" style="width:18%"></td><td style="width:32%"></td>':'')+'</tr>'}).join('')+'</table>'}
+function HDX(t,d){return '<div class="hd"><div style="display:flex;align-items:center;gap:14px"><div class="lg2"><span>اسم المشروع /</span><img src="'+LOGO+'"></div></div><div style="text-align:center"><h3>'+t+'</h3><div style="font-size:14px;color:#55274d;margin-top:2px">الرصد الآلي مكة المكرمة</div></div><div style="font-size:13px;line-height:1.7;white-space:nowrap;min-width:150px;text-align:left">'+esc(d||'')+'</div></div>'}
+function SIGX(l){return '<table style="margin-top:10px;table-layout:fixed"><tr><td class="k" style="height:70px;width:30%">'+l+'</td><td style="text-align:center">'+SIGIMG()+'</td></tr></table>'}
+function FT(){return '<div class="cs"><div class="cn">الشركة الوطنية للخدمات الأمنية (سيف)<br>Security Services and Solutions</div></div>'}
+
+function tbl(rows){return '<table>'+rows.map(function(r){return '<tr><td class="k" style="width:34%">'+r[0]+'</td><td>'+esc(r[1])+'</td></tr>'}).join('')+'</table>'}
+function rows(){return [['اليوم',dayName(S.date)],['التاريخ',S.date.split('-').reverse().join(' / ')],['اسم ضابط الأمن',S.name],['رقم الهوية',S.nid],['الموقع',S.site],['المشروع','الرصد الآلي'],['نوع المركبة',S.type],['رقم لوحة المركبة',S.pl+'  /  '+S.pn],['لون المركبة',S.color],['موديل المركبة',S.model],['سبب خروج المركبة',S.why]].concat(isT()?[]:[['وقت خروج المركبة',S.out],[inLabel(),S['in']]],[['المشرف المناوب',S.sup]])}
+function page(){var dd=S.date?dayName(S.date)+' – '+S.date:'';return '<div class="pg">'+HDX('تصريح خروج مركبة',dd)
+ +SX('بيانات التصريح')+T4X([['اليوم',dayName(S.date)],['التاريخ',S.date.split('-').reverse().join(' / ')],['الموقع',S.site],['المشروع','الرصد الآلي']])
+ +SX('بيانات ضابط الأمن')+T4X([['الاسم',S.name],['رقم الهوية',S.nid]])
+ +SX('بيانات المركبة')+T4X([['نوع المركبة',S.type],['رقم اللوحة',S.pl+'  /  '+S.pn],['اللون',S.color||'—'],['الموديل',S.model||'—']])
+ +SX('تفاصيل الخروج')+T4X([['سبب الخروج',S.why,1]].concat(isT()?[]:[['وقت الخروج',S.out],[inLabel(),S['in']||'—']]))
+ +SX('المشرف المناوب')+T4X([['الاسم',S.sup,1]])
+ +SIGX('توقيع ضابط الأمن')
+ +'<div class="note"><b>للتنويه:</b><div><p style="margin:2px 0">1- توقيعك على التصريح يعتبر التزاماً بالتعليمات الخاصة بسياسة استخدام المركبات.</p><p style="margin:2px 0">2- لا يتم الخروج بالمركبة من الموقع إلا بعد توقيع ضابط الأمن على التصريح واعتماده من المشرف المناوب.</p><p style="margin:2px 0">3- في حال تعذر تعبئة البنزين لأي غرض كان يتم التواصل مع المشرف أو مدير المنطقة لأخذ الموافقة.</p></div></div>'+FT()+'</div>'+(isT()?tpage(dd):'')}
+function summary(){return ['تصريح خروج مركبة – تحكم'].concat(rows().concat(isT()?trows():[]).map(function(r){return r[0]+': '+r[1]})).join('\n')}
+function LIBS(){var N=[['html2canvas',['https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js','https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js','https://unpkg.com/html2canvas@1.4.1/dist/html2canvas.min.js']],['jspdf',['https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js','https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js','https://unpkg.com/jspdf@2.5.1/dist/jspdf.umd.min.js']]];return Promise.all(N.map(function(n){return new Promise(function(res,rej){var i=0;(function nx(){if(window[n[0]])return res(1);if(i>=n[1].length)return rej(new Error('تعذر تحميل مكتبة إنشاء المستند، تأكد من الإنترنت وأعد المحاولة'));var q=document.createElement('script'),d=0;q.src=n[1][i++];var t=setTimeout(function(){if(!d){d=1;nx()}},12000);q.onload=q.onerror=function(){if(!d){d=1;clearTimeout(t);nx()}};document.head.appendChild(q)})()})}))} async function render(){await LIBS();var box=$('pdf');box.innerHTML=page();await document.fonts.ready;var pgs=box.querySelectorAll('.pg'),o=[];for(var i=0;i<pgs.length;i++){await Promise.all([].map.call(pgs[i].querySelectorAll('img'),function(m){return m.decode?m.decode().catch(function(){}):0}));var B=pgs[i].getBoundingClientRect(),K=[].map.call(pgs[i].querySelectorAll('.gl'),function(a){var q=a.closest('td').getBoundingClientRect();return {u:a.dataset.u,x:(q.left-B.left)/B.width,y:(q.top-B.top)/B.height,w:q.width/B.width,h:q.height/B.height}});var c=await html2canvas(pgs[i],{scale:2,backgroundColor:'#fff'});o.push({u:c.toDataURL('image/jpeg',.92),r:c.height/c.width,k:K})}box.innerHTML='';return o}
+function PN(pdf,i,n){try{var c=document.createElement('canvas');c.width=600;c.height=64;var x=c.getContext('2d');x.font='700 34px Noto Kufi Arabic,Tahoma,Arial,sans-serif';x.fillStyle='#000';x.textAlign='center';x.textBaseline='middle';x.direction='rtl';x.fillText('صفحة '+(i+1)+' من '+n,300,34);pdf.addImage(c.toDataURL('image/png'),'PNG',85,290.5,40,4.2)}catch(e){}}function pdfBlob(P){var pdf=new window.jspdf.jsPDF({unit:'mm',format:'a4'});P.forEach(function(p,i){var w=210,h=210*p.r;if(h>297){h=297;w=297/p.r}if(i)pdf.addPage();pdf.addImage(p.u,'JPEG',(210-w)/2,0,w,h);(p.k||[]).forEach(function(q){pdf.link((210-w)/2+q.x*w,q.y*h,q.w*w,q.h*h,{url:q.u})});PN(pdf,i,P.length)});return pdf.output('blob')}
+async function save(P,fn){var bl=pdfBlob(P);if(DL)await DL.save({filename:fn,data:bl});else{var u=URL.createObjectURL(bl),a=document.createElement('a');a.href=u;a.download=fn;document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(u)},4000)}}
+async function share(P,fn){var f=new File([pdfBlob(P)],fn,{type:'application/pdf'});
+ if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:'تصريح خروج مركبة',text:summary()});return}
+ await save(P,fn);toast('المشاركة غير متاحة، تم حفظ الملف')}
+function SEND(P,fn){try{parent.saifSend({k:'exit',t:'تصريح خروج مركبة',d:1,sum:summary(),name:(typeof S!=='undefined'&&S.name)||'',share:function(){return share(P,fn)}})}catch(e){toast('تعذر الإرسال')}} function ov(P){var fn='vehicle-permit-'+(S.pn||'request').replace(/[^\w\u0600-\u06FF-]+/g,'_')+'.pdf',o=document.createElement('div');o.className='ov';
+ o.innerHTML='<div class="ovh"><b>معاينة المستند</b><button class="lnk" id="x">إغلاق</button></div>'+P.map(function(p){return '<div style="position:relative"><img alt="" src="'+p.u+'">'+(p.k||[]).map(function(q){return '<a target="_blank" rel="noopener" aria-label="فتح الموقع في خرائط Google" href="'+esc(q.u)+'" style="position:absolute;left:'+q.x*100+'%;top:'+q.y*100+'%;width:'+q.w*100+'%;height:'+q.h*100+'%"></a>'}).join('')+'</div>'}).join('')+'<div class="ovb" style="flex-wrap:wrap"><button class="btn" id="sd" style="flex:1 0 100%;border:0;background:linear-gradient(135deg,#e6c77e,#cfa34f);color:#2a1d05">إرسال إلى المشرف المناوب</button><button class="btn" id="sh">مشاركة PDF</button><button class="btn alt" id="sv">حفظ PDF</button></div>';
+ document.body.appendChild(o);o.querySelector('#x').onclick=function(){o.remove()};o.querySelector('#sd').onclick=function(){SEND(P,fn)};
+ o.querySelector('#sv').onclick=async function(){try{await save(P,fn);toast('تم حفظ الملف')}catch(e){if(!e||e.code!=='declined')toast('تعذر حفظ الملف')}};
+ o.querySelector('#sh').onclick=async function(){try{await share(P,fn)}catch(e){if(e&&e.name!=='AbortError')toast('تعذر الإرسال')}}}
+$('go').onclick=async function(){var b=this,m=need().filter(function(r){return !S[r[0]]}).map(function(r){return [r[0]]});if(isT()){['tc1','tc2'].forEach(function(k){if(S[k]&&!geoOk(S[k].trim()))m.push([k,'اكتب الإحداثيات كاملة: رقمان بينهما فاصلة'])});if(S.to1&&S.to2&&+S.to2<+S.to1)m.push(['to2','عداد الوصول أقل من عداد الانطلاق'])}
+ if(document.getElementById('sgn')&&!S.sig)m.push(['sig','وقّع داخل المربع قبل المتابعة']);if(m.length){missing(m);return}
+ if(String(S.nid).length!==10){missing([['nid','يجب أن يكون رقم الهوية 10 أرقام']]);return}
+ var t=b.textContent;b.disabled=true;b.textContent='جارٍ تجهيز المستند…';try{await parent.saifBusy('جارٍ تجهيز المستند…')}catch(e){}try{ov(await render())}catch(e){(function(){try{parent.saifSend({k:'exit',t:'تصريح خروج مركبة',d:1,sum:summary(),name:(typeof S!=='undefined'&&S.name)||''});toast('تعذر تجهيز PDF، يمكنك إرسال بيانات الطلب للمشرف بدونه')}catch(x){toast('تعذر تجهيز المستند: '+((e&&e.message)||e))}})()}try{await parent.saifFree()}catch(e){}b.disabled=false;b.textContent=t};
+var n=new Date();S.date=n.getFullYear()+'-'+('0'+(n.getMonth()+1)).slice(-2)+'-'+('0'+n.getDate()).slice(-2);$('date').value=S.date;$('day').value=dayName(S.date);
+chips('why',WHY,'why','w');chips('sups',SUP,'sup','s');prog();
+
+var SIGIMG=function(){return S.sig?'<img src="'+S.sig+'" style="height:58px;max-width:100%">':''};
+(function(){var cv=$('sgn'),x,dn=0;S.sig='';
+function setup(){var r=cv.getBoundingClientRect();cv.width=Math.max(1,r.width*2);cv.height=Math.max(1,r.height*2);x=cv.getContext('2d');x.scale(2,2);x.lineWidth=2.4;x.lineCap='round';x.lineJoin='round';x.strokeStyle='#0f2229'}
+function pt(e){var b=cv.getBoundingClientRect();return[e.clientX-b.left,e.clientY-b.top]}
+setup();
+cv.onpointerdown=function(e){dn=1;cv.setPointerCapture(e.pointerId);var p=pt(e);x.beginPath();x.moveTo(p[0],p[1]);x.lineTo(p[0]+.1,p[1]+.1);x.stroke()};
+cv.onpointermove=function(e){if(!dn)return;var p=pt(e);x.lineTo(p[0],p[1]);x.stroke()};
+cv.onpointerup=cv.onpointercancel=function(){if(!dn)return;dn=0;S.sig=cv.toDataURL('image/png')};
+$('sgc').onclick=function(){setup();S.sig=''};
+})();
+
+(function(){function ar(v){return String(v).replace(/[٠-٩]/g,function(d){return d.charCodeAt(0)-1632}).replace(/[۰-۹]/g,function(d){return d.charCodeAt(0)-1776})}
+ document.addEventListener('input',function(e){var el=e.target,k=el.dataset&&el.dataset.k;if(k!=='nid'&&k!=='oid'&&k!=='oph')return;
+  var v=ar(el.value).replace(/\D/g,'').slice(0,10);if(v!==el.value)el.value=v;S[k]=v;
+  var w=document.getElementById(k+'w');if(w){w.textContent=k==='oph'?(v&&!/^05\d{8}$/.test(v)?'رقم الجوال غير مكتمل (مثال: 05xxxxxxxx)':''):(v&&v.length<10?'رقم الهوية ناقص: '+v.length+' من 10 أرقام':'')}
+  if(typeof prog==='function')prog()})})();
+
+var PROF={};try{PROF=JSON.parse(localStorage.getItem('saif_profile')||'{}')}catch(e){}
+(function(){var M=[["name", "name"], ["nid", "nid"], ["site", "site"]];
+ M.forEach(function(m){var el=document.querySelector('[data-k="'+m[0]+'"]');if(el&&PROF[m[1]]){el.value=PROF[m[1]];if(typeof S!=='undefined')S[m[0]]=PROF[m[1]]}});
+ document.addEventListener('input',function(e){var k=e.target.dataset&&e.target.dataset.k;M.forEach(function(m){if(m[0]===k){PROF[m[1]]=e.target.value;try{localStorage.setItem('saif_profile',JSON.stringify(PROF))}catch(x){}}})});
+ if(typeof prog==='function')prog();
+})();
+</script>
+<script>
+var SUPSIG='',SUPIMG=function(){return ''};
+</script>
+<style>
+:root,:root:not([data-theme="light"]),:root[data-theme="dark"],:root[data-theme="light"]{--bg:#f7f4ec;--card:#fff;--tx:#1c1d2b;--mu:#5f6175;--br:#e4d8b6;--pr:#232a52;--pr2:#f6edd5;--onpr:#fff;--ink:#14162a;--inkt:#fff;color-scheme:light}
+header{border-bottom:3px solid #d9b872}
+main,main input,main select,main textarea,main .chip{font-size:17px}
+main input,main select,main .chip{min-height:50px}
+main h2{color:#232a52;font-size:18px}
+nav .btn{font-size:18px;min-height:54px}
+</style>
+<style>.miss{outline:2.5px solid #e5484d!important;outline-offset:3px;border-radius:10px}.missmsg{color:#e5484d;font-size:13px;font-weight:700;margin-top:7px}</style>
+<script>
+function unmiss(el){el.classList.remove('miss');el.removeAttribute('aria-invalid');var n=el.nextElementSibling;if(n&&n.classList.contains('missmsg'))n.remove()}
+function missing(list){
+  document.querySelectorAll('.miss').forEach(unmiss);
+  var ids={sig:'sgn',why:'why',sup:'sups',prev:'prev',inj:'inj',party:'pty',areas:'areas',act:'acts'},els=[];
+  list.forEach(function(f){var k=f[0],el=k==='ph'?document.querySelector('.up'):ids[k]?document.getElementById(ids[k]):document.querySelector('[data-k="'+k+'"]');
+    if(!el)return;el.classList.add('miss');el.setAttribute('aria-invalid','true');
+    var n=document.createElement('div');n.className='missmsg';n.setAttribute('role','alert');n.textContent=f[1]||'هذا الحقل مطلوب';el.after(n);els.push(el)});
+  els.sort(function(a,b){return a.compareDocumentPosition(b)&4?-1:1});
+  var x=els[0];if(!x)return;
+  if(x.matches('input,textarea,select'))x.focus({preventScroll:true});
+  x.scrollIntoView({behavior:'smooth',block:'center'});
+}
+['input','change','click'].forEach(function(t){document.addEventListener(t,function(e){var el=e.target.closest&&e.target.closest('.miss');if(!el)return;
+  if(t==='click'&&!e.target.closest('.chip,canvas'))return;unmiss(el)},true)});
+</script>
+<style id="pdfbw">
+#pdf .pg{background-color:#fff!important;background-image:url(__WM__)!important;background-repeat:no-repeat!important;background-position:center center!important;background-size:74% auto!important;color:#000!important}
+#pdf .pg *{color:#000!important}
+#pdf table{border-collapse:collapse!important}
+#pdf td,#pdf th{border:1.5px solid #000!important;background:transparent!important;color:#000!important}
+#pdf .k,#pdf th{background:transparent!important;font-weight:800!important}
+#pdf .hd{border-bottom:3px solid #000!important}
+#pdf .ph img{border:1px solid #000!important}
+#pdf .lg2{display:flex;align-items:center;gap:10px}
+#pdf .lg2 span{font-size:16px;font-weight:800;white-space:nowrap}
+#pdf .hd img[src^="data:image/svg"],#pdf .hd img.e{display:none!important}
+</style>
+<script>(function(){try{if(typeof S==='undefined'||S.tab!==undefined)return;var h=document.querySelector('h1'),K='tk_draft_'+(h?h.textContent.trim():'x'),D={t:Date.now(),l:[]},rep=0,q=String.fromCharCode(34);try{var o=JSON.parse(localStorage.getItem(K)||'null');if(o&&o.l&&Date.now()-o.t<43200000)D=o}catch(e){}function sel(e){if(!e||!e.getAttribute)return '';if(e.id)return '#'+e.id;var a=e.attributes,r=e.tagName.toLowerCase(),f=0;for(var i=0;i<a.length;i++){if(a[i].name.indexOf('data-')===0){r+='['+a[i].name+'='+q+a[i].value+q+']';f=1}}return f?r:''}function sv(){D.t=Date.now();if(D.l.length>500)D.l=D.l.slice(-500);try{localStorage.setItem(K,JSON.stringify(D))}catch(e){}}function rv(s,v){for(var i=0;i<D.l.length;i++)if(D.l[i].t==='v'&&D.l[i].s===s){D.l[i].v=v;return}D.l.push({t:'v',s:s,v:v})}function onv(e){if(rep)return;var t=e.target;if(!t||t.type==='file'||t.type==='password'||!('value' in t))return;var s=sel(t);if(s){rv(s,t.value);sv()}}document.addEventListener('input',onv,true);document.addEventListener('change',onv,true);document.addEventListener('click',function(e){if(rep)return;var b=e.target.closest&&e.target.closest('button');if(!b||b.id)return;var s=sel(b);if(s){D.l.push({t:'c',s:s});sv()}},true);function clr(){D.l=[];try{localStorage.removeItem(K)}catch(e){}}if(typeof window.save==='function'){var os=window.save;window.save=function(){var r=os.apply(this,arguments);Promise.resolve(r).then(clr,function(){});return r}}setTimeout(function(){if(!D.l.length)return;rep=1;D.l.forEach(function(x){try{var el=document.querySelector(x.s);if(!el)return;if(x.t==='v'){el.value=x.v;el.dispatchEvent(new Event('input',{bubbles:true}));el.dispatchEvent(new Event('change',{bubbles:true}))}else el.click()}catch(e){}});rep=0;var b=document.createElement('div');b.style.cssText='position:fixed;bottom:90px;left:50%;transform:translateX(-50%);background:#14162a;color:#fff;padding:10px 14px;border-radius:12px;z-index:99;display:flex;gap:10px;align-items:center;font-size:14px';b.innerHTML='<span>تمت استعادة المسودة السابقة</span><button id=tkn style=background:#d9b872;border:0;border-radius:8px;padding:4px 10px;font:inherit>بدء جديد</button>';document.body.appendChild(b);document.getElementById('tkn').onclick=function(){clr();location.reload()};setTimeout(function(){b.remove()},9000)},500);}catch(e){}})()</script>
+<style id="tk-polish">
+/* ===== تحسين نماذج تحكم: خط Noto Kufi Arabic، حقول أوضح، أزرار أكبر ===== */
+body{font-family:Noto Kufi Arabic,system-ui,sans-serif}
+main{padding:14px 14px 24px}
+header h1{font-size:15px!important;line-height:1.45!important;white-space:nowrap}
+header .row>div[style*="flex:1"]>div{font-size:11.5px!important;white-space:nowrap}
+header .row{gap:8px!important}
+header img.eg{height:34px!important;width:auto}
+.card{border-radius:20px!important;padding:16px!important;margin-bottom:14px!important;box-shadow:0 6px 20px rgba(40,20,40,.06);border-color:rgba(0,0,0,.06)!important}
+.card h2{font-size:15.5px!important;display:flex;align-items:center;gap:8px;margin-bottom:12px!important}
+.card h2::before{content:"";width:5px;height:18px;border-radius:3px;background:linear-gradient(#e6c77e,#a9823f);flex:0 0 auto}
+.card h2 .sgi{display:none}
+label{font-size:12.5px!important;font-weight:600!important;margin:8px 0 6px!important}
+input[type=text],input[type=number],input[type=date],input[type=time],input:not([type]),select,textarea{min-height:50px;border-radius:14px!important;padding:12px 14px!important;font-size:15px!important;transition:border-color .15s,box-shadow .15s}
+input:focus,select:focus,textarea:focus{outline:none!important;border-color:#c9a45a!important;box-shadow:0 0 0 4px rgba(217,184,114,.25)!important}
+.chips{gap:10px!important}
+.chip{min-height:48px;padding:10px 18px!important;border-radius:16px!important;font-size:15px!important;flex:1 1 auto;justify-content:center;text-align:center}
+.chips.w .chip{flex:1 1 100%}
+canvas#sgn,canvas#sgn2{border-radius:16px!important}
+nav .btn,#go{min-height:56px;border-radius:18px!important;font-size:16.5px!important;font-weight:800!important;letter-spacing:0;box-shadow:0 10px 24px rgba(20,22,42,.25)}
+.qd{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.qd button{flex:1 0 auto;min-width:56px;min-height:42px;border-radius:12px;border:1.5px solid rgba(0,0,0,.1);background:rgba(217,184,114,.12);font:inherit;font-weight:700;font-size:14px;color:inherit}
+.qd button.on{background:#1e2140;color:#f0dca8;border-color:#1e2140}
+.qd small{flex:1 0 100%;font-size:12px;opacity:.7}
+/* المستند المطبوع */
+#pdf .pg{font-family:Noto Kufi Arabic,sans-serif!important;font-size:13.5px!important;line-height:1.8}
+#pdf .hd{border-bottom:0!important;position:relative;padding-bottom:12px!important}
+#pdf .hd::after{content:"";position:absolute;left:0;right:0;bottom:0;height:4px;border-top:2px solid #000;border-bottom:1px solid #000}
+#pdf h3{font-size:22px!important}
+#pdf table{border:1.5px solid #000!important}
+#pdf td,#pdf th{border:1px solid #555!important;padding:9px 12px!important}
+#pdf .k,#pdf th{background:#f1f1f1!important}
+</style>
+<datalist id="tksites"></datalist>
+<script>
+(function(){
+ /* اقتراح أسماء المواقع السابقة */
+ var K='saif_sites',L=[];try{L=JSON.parse(localStorage.getItem(K)||'[]')}catch(e){}
+ var P={};try{P=JSON.parse(localStorage.getItem('saif_profile')||'{}')}catch(e){}
+ if(P.site&&L.indexOf(P.site)<0)L.unshift(P.site);
+ var dl=document.getElementById('tksites');dl.innerHTML=L.slice(0,12).map(function(s){return '<option value="'+String(s).replace(/"/g,'&quot;')+'">'}).join('');
+ document.querySelectorAll('[data-k="site"]').forEach(function(el){el.setAttribute('list','tksites');el.setAttribute('autocomplete','off');
+  el.addEventListener('change',function(){var v=el.value.trim().replace(/\s+/g,' ');if(!v)return;L=L.filter(function(x){return x!==v});L.unshift(v);try{localStorage.setItem(K,JSON.stringify(L.slice(0,12)))}catch(e){}})});
+ /* أزرار سريعة لعدد أيام الإجازة */
+ var d=document.getElementById('dur');
+ if(d&&document.querySelector('[data-k="from"]')){
+  var q=document.createElement('div');q.className='qd';q.innerHTML='<small>اختيار سريع</small>'+[1,2,3,5,7,10,15,30].map(function(n){return '<button type="button" data-d="'+n+'">'+n+'</button>'}).join('');
+  d.insertAdjacentElement('afterend',q);
+  q.addEventListener('click',function(e){var b=e.target.closest('[data-d]');if(!b)return;d.value=b.dataset.d;d.dispatchEvent(new Event('input',{bubbles:true}));
+   [].forEach.call(q.querySelectorAll('button'),function(x){x.classList.toggle('on',x===b)})});
+  d.addEventListener('input',function(){[].forEach.call(q.querySelectorAll('button'),function(x){x.classList.toggle('on',x.dataset.d===d.value)})});
+ }
+})();
+</script>
+<style id="unified-look">
+#pdf .pg .sx{background:#55274d!important;color:#fff!important;padding:3px 10px;font-weight:800;margin:10px 0 4px;border-radius:4px;font-size:14px}
+#pdf .pg .t4x{margin-bottom:4px;table-layout:fixed;width:100%}
+#pdf .pg .t4x td{word-break:break-word}
+#pdf .pg .note{border:1.5px solid #000;border-radius:4px;padding:6px 12px;margin-top:10px;font-size:13px;line-height:1.9}
+#pdf .pg .note b{color:#c23b2e!important}
+#pdf .pg .note ol{margin:2px 0 0;padding-inline-start:20px}
+#pdf .pg .ack{font-size:13px;margin-top:4px}
+</style>
+<style id="no-sticky">header{position:relative!important;top:auto!important}
+#pdf .pg .cs{bottom:46px!important}
+#pdf .pg{padding-bottom:104px!important}
+</style>
+<script id="sig-smooth">(function(){
+var T=null;
+function isPad(c){return c&&c.tagName==='CANVAS'&&!(c.closest&&c.closest('#pdf'))}
+function fit(c){var b=c.getBoundingClientRect(),W=Math.round(b.width*2),H=Math.round(b.height*2);if(!W||!H)return null;var x=c.getContext('2d');
+ if(c.width!==W||c.height!==H){var tmp=null;if(c.width&&c.height){tmp=document.createElement('canvas');tmp.width=c.width;tmp.height=c.height;tmp.getContext('2d').drawImage(c,0,0)}
+  c.width=W;c.height=H;x.setTransform(2,0,0,2,0,0);if(tmp)x.drawImage(tmp,0,0,b.width,b.height)}
+ else x.setTransform(W/b.width,0,0,H/b.height,0,0);
+ x.lineWidth=2.6;x.lineCap='round';x.lineJoin='round';x.strokeStyle='#0f2229';x.fillStyle='#0f2229';return{x:x,b:b}}
+function P(e,b){return[e.clientX-b.left,e.clientY-b.top]}
+window.addEventListener('pointerdown',function(e){var c=e.target;if(!isPad(c))return;var f=fit(c);if(!f)return;
+ var p=P(e,f.b);T={c:c,id:e.pointerId,x:f.x,b:f.b,l:p,m:p};f.x.beginPath();f.x.arc(p[0],p[1],1.3,0,6.3);f.x.fill();
+ e.preventDefault()},{capture:true,passive:false});
+window.addEventListener('pointermove',function(e){if(!T||e.pointerId!==T.id)return;e.stopPropagation();e.preventDefault();
+ var L=(e.getCoalescedEvents&&e.getCoalescedEvents())||[];if(!L.length)L=[e];var x=T.x;
+ L.forEach(function(ev){var p=P(ev,T.b),l=T.l;if(Math.abs(p[0]-l[0])+Math.abs(p[1]-l[1])<0.8)return;
+  var m=[(l[0]+p[0])/2,(l[1]+p[1])/2];x.beginPath();x.moveTo(T.m[0],T.m[1]);x.quadraticCurveTo(l[0],l[1],m[0],m[1]);x.stroke();T.l=p;T.m=m});
+},{capture:true,passive:false});
+function end(e){if(!T||e.pointerId!==T.id)return;var x=T.x;x.beginPath();x.moveTo(T.m[0],T.m[1]);x.lineTo(T.l[0],T.l[1]);x.stroke();T=null}
+window.addEventListener('pointerup',end,true);window.addEventListener('pointercancel',end,true);
+document.addEventListener('touchmove',function(e){if(T)e.preventDefault()},{passive:false});
+})();</script>
+</body>
+</html>

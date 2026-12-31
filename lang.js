@@ -197,6 +197,8 @@ var K='saif_lang',D={},RAW=`
 ابحث في الأسئلة = Search questions
 طلب إجازة سنوية = Annual leave request
 أعطال المركبات = Vehicle faults
+تعذر فتح النموذج. تأكد من الإنترنت ثم أعد المحاولة. = Could not open the form. Check your internet and try again.
+جارٍ فتح النموذج… = Opening the form…
 متأخر = Late
 حدّد يوم البداية = Pick a start date
 ويوم النهاية = and an end date

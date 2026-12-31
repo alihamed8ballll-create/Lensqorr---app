@@ -1,6 +1,7 @@
 /* الصفحات والبرامج: الشبكة أولاً ليصل التحديث فوراً، وإذا تأخرت 6 ثوانٍ تُفتح النسخة المحفوظة ويكمل التحديث في الخلفية.
-   الصور ومكتبة الخريطة: من المحفوظ أولاً. عند تغيير ملف منها غيّر رقم C ليصل الجديد. */
-const C='saif-2',CORE=['media/hero.jpg','leaflet/leaflet.js','leaflet/leaflet.css'],FIX=/\/(media|leaflet)\//,WAIT=6000;
+   الصور والخطوط ومكتبة الخريطة: من المحفوظ أولاً. عند تغيير ملف في media أو leaflet غيّر رقم C ليصل الجديد،
+   وفي assets ضع الملف الجديد باسم جديد (الاسم فيه بصمة المحتوى). */
+const C='saif-2',CORE=['media/hero.jpg','leaflet/leaflet.js','leaflet/leaflet.css'],FIX=/\/(media|leaflet|assets)\//,WAIT=6000;
 self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(caches.open(C).then(c=>Promise.all(CORE.map(u=>c.add(u).catch(()=>{})))))});
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==C&&!x.startsWith('saif-att-')).map(x=>caches.delete(x)))).then(()=>clients.claim())));
 self.addEventListener('fetch',e=>{const u=new URL(e.request.url);if(e.request.method!=='GET'||u.origin!==location.origin||e.request.headers.has('range')||u.pathname.endsWith('.mp4'))return;
