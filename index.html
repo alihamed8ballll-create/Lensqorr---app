@@ -3322,6 +3322,8 @@ body,button,input,select,textarea{font-family:'IBM Plex Sans Arabic',Tahoma,sans
 #acct .rwa{margin-top:14px}#acct .rwb{flex:1 1 auto}
 #acct .em{margin:0;border:0;border-radius:18px;padding:22px 18px;background:var(--card);font-size:15px;line-height:1.8}
 /* ===== الشريط السفلي ===== */
+/* الشريط السفلي فوق المحتوى وملاصق لأسفل الشاشة (أو فوق تنبيه نسخة العرض) */
+#acct .tb{z-index:20;bottom:var(--dn,0px)}
 #acct .tb button{position:relative;transition:color .2s,transform .16s var(--out)}#acct .tb button:active{transform:scale(.93)}#acct .tb button.on{font-weight:700}
 #acct .tbi{position:absolute;top:0;left:calc(50% - 22px);width:44px;height:3px;border-radius:0 0 3px 3px;background:var(--acc);transition:transform .3s var(--slide)}
 /* ===== الأزرار في كل التطبيق ===== */
