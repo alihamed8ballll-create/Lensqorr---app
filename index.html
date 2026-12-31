@@ -1554,7 +1554,9 @@ async function setAdv(k){ADV=k;SVF='';TAB=TABS()[0][0];SEC='all';ALL=await loadA
 /* لون الطلب المفتوح حسب عمره منذ رفعه: أخضر حتى 24 ساعة، ثم برتقالي، ثم أحمر بعد 15 يوماً.
    يقف التلوين عند الاعتماد النهائي أو الرفض أو الاطلاع. لتغيير المدد عدّل الرقمين هنا. */
 const AG_H=24,AG_D=15,agC=t=>{const h=(Date.now()-t)/36e5;return h<=AG_H?'ag-g':h<=AG_D*24?'ag-o':'ag-r'};
-const agA=x=>{const t=+(x.ts||(x.meta||{}).ts)||0;return !t||['ok','no','sn'].includes(stOf(x))?'':' '+agC(t)+'" data-ag="'+t};
+/* قسم المنسق له عدّاده: يبدأ من تحويل المشرف للطلب (أو إعادته إليه)، ويقف بعد أن يرسله المنسق للمشرف */
+const agT=x=>{if(V()!=='pay')return +(x.ts||(x.meta||{}).ts)||0;const d=DEC[x.id]||{};return d.s==='fw'?Math.max(+d.sAt||0,+d.bkAt||0):0};
+const agA=x=>{const t=agT(x);return !t||['ok','no','sn'].includes(stOf(x))?'':' '+agC(t)+'" data-ag="'+t};
 /* عبارة الحالة: «جديد» تصير «متأخر» بعد 24 ساعة، وبقية الحالات تُضاف لها الكلمة */
 const agP=(x,l)=>/ag-[or]/.test(agA(x))?(stOf(x)==='nw'?'متأخر':l+' · متأخر'):l;
 setInterval(()=>{if($('sup').classList.contains('on')&&[...document.querySelectorAll('#supl .rq[data-ag]')].some(e=>!e.classList.contains(agC(+e.dataset.ag))))draw()},60000);
