@@ -3,6 +3,11 @@
    لإضافة ترجمة: سطر جديد بصيغة  النص العربي = English */
 (function(){
 var K='saif_lang',D={},RAW=`
+لا يوجد إنترنت. حُفظ القرار وسيُرسل تلقائياً عند رجوعه = No internet. The decision is saved and will be sent when you are back online
+تعذر إرسال القرار. حُفظ وسيُعاد إرساله تلقائياً = The decision was not sent. It is saved and will be sent again automatically
+لم يُقبل القرار من الخادم، وعاد الطلب لحالته الفعلية = The server did not accept the decision. The request is back to its real status
+لم يصل القرار بعد = Decision not delivered yet
+محفوظ على جوالك، وسيُرسل تلقائياً عند رجوع الإنترنت. = Saved on your phone. It will be sent when you are back online.
 طلباتي = My requests
 الكل = All
 معلّقة = Pending
@@ -722,7 +727,7 @@ var K='saif_lang',D={},RAW=`
 `;
 RAW.split('\n').forEach(function(l){var i=l.indexOf(' = ');if(i>0)D[l.slice(0,i).trim()]=l.slice(i+3).trim()});
 /* عبارات يتبعها اسم أو رقم */
-var PRE=[[/^المشرف (.+)$/,'Supervisor $1'],[/^أهلاً (.+)$/,'Hello $1'],[/^تم إرسال الطلب إلى ?(.*)$/,'Request sent to $1'],[/^(\d+) (\S+) في (\d+:\d+) ([صم])$/,function(m,d,mo,t,x){return d+' '+(D[mo]||mo)+', '+t+(x==='م'?' PM':' AM')}],[/^(.+) يحتاج تعديلك$/,function(m,x){return (D[x]||x)+' needs your changes'}],[/^(\d+) جديد$/,'$1 new'],[/^(\d+) مركبة$/,'$1 vehicles'],[/^الخطوة (\d+) من (\d+)(.*)$/,'Step $1 of $2$3'],[/^✓ تم التحقق$/,'✓ Verified'],[/^هوية تنتهي بـ ?(.*)$/,'ID ending in $1'],[/^طلبات كلمة المرور \((\d+)\)$/,'Password requests ($1)'],[/^طلبات تسجيل بانتظار الموافقة \((\d+)\)$/,'Sign-ups awaiting approval ($1)']];
+var PRE=[[/^وصل القرار المتأخر: (.+)$/,function(m,x){return 'Late decision delivered: '+(D[x]||x)}],[/^تغيّر الطلب من جهاز آخر، فعُرضت حالته الأحدث: (.+)$/,function(m,x){return 'Changed on another device. Showing the latest status: '+(D[x]||x)}],[/^المشرف (.+)$/,'Supervisor $1'],[/^أهلاً (.+)$/,'Hello $1'],[/^تم إرسال الطلب إلى ?(.*)$/,'Request sent to $1'],[/^(\d+) (\S+) في (\d+:\d+) ([صم])$/,function(m,d,mo,t,x){return d+' '+(D[mo]||mo)+', '+t+(x==='م'?' PM':' AM')}],[/^(.+) يحتاج تعديلك$/,function(m,x){return (D[x]||x)+' needs your changes'}],[/^(\d+) جديد$/,'$1 new'],[/^(\d+) مركبة$/,'$1 vehicles'],[/^الخطوة (\d+) من (\d+)(.*)$/,'Step $1 of $2$3'],[/^✓ تم التحقق$/,'✓ Verified'],[/^هوية تنتهي بـ ?(.*)$/,'ID ending in $1'],[/^طلبات كلمة المرور \((\d+)\)$/,'Password requests ($1)'],[/^طلبات تسجيل بانتظار الموافقة \((\d+)\)$/,'Sign-ups awaiting approval ($1)']];
 var ar=/[\u0600-\u06ff]/,dig=function(s){return s.replace(/[٠-٩]/g,function(d){return '٠١٢٣٤٥٦٧٨٩'.indexOf(d)})};
 function one(s){if(Object.prototype.hasOwnProperty.call(D,s))return D[s];var n=dig(s);if(!ar.test(n))return n;for(var i=0;i<PRE.length;i++)if(PRE[i][0].test(n))return n.replace(PRE[i][0],PRE[i][1]);return null}
 function tr(s){if(!ar.test(s))return s;var m=/^(\s*)([\s\S]*?)(\s*)$/.exec(s),b=m[2].replace(/\s+/g,' '),r=one(b);

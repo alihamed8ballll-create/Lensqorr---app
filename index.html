@@ -1531,8 +1531,9 @@ $('dp').addEventListener('click',e=>{if(e.target===$('dp'))$('dp').classList.rem
 /* ===== الطلبات ===== */
 const ICON='<path d="M5 16l1.5-5.5A2 2 0 018.4 9h7.2a2 2 0 011.9 1.5L19 16M4 16h16v3h-2.5v-1.5h-11V19H4zM7.5 13h.01M16.5 13h.01"/>';
  function NQ(v){return String(v==null?'':v).toLowerCase().replace(/[\u064B-\u0652\u0640]/g,'').replace(/[أإآٱ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه').replace(/ؤ/g,'و').replace(/ئ/g,'ي').replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[۰-۹]/g,d=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(d)).replace(/[\u200e\u200f]/g,'')}
-const HSC=new WeakMap();
-function HS(x){const d=DEC[x.id]||{},m=x.meta||{};return NQ([x.ref,x.t,x.sum,x.name,x.sup,x.date,fd(x.date),x.day,ST[stOf(x)],d.note,d.by,d.fwName,d.sBy,x.x&&x.x.fp].concat(Object.keys(m).map(k=>typeof m[k]==='string'||typeof m[k]==='number'?m[k]:'')).join(' '))}
+const HSC=new Map();
+function HS(x){const d=DEC[x.id]||{},k=(d.s||'')+'|'+(d.seen||'')+'|'+(d.at||'')+'|'+x.ts,c=HSC.get(x.id);if(c&&c.k===k)return c.v;const v=HS0(x,d);HSC.set(x.id,{k,v});return v}
+function HS0(x,d){const m=x.meta||{};return NQ([x.ref,x.t,x.sum,x.name,x.sup,x.date,fd(x.date),x.day,ST[stOf(x)],d.note,d.by,d.fwName,d.sBy,x.x&&x.x.fp].concat(Object.keys(m).map(k=>typeof m[k]==='string'||typeof m[k]==='number'?m[k]:'')).join(' '))}
 let QS='all';
 const QG=x=>{const s=stOf(x);return s==='ok'?'ok':s==='no'?'no':'p'};
 const siteOf=x=>String((x.x&&x.x.site)||x.site||(/^الموقع(?: بالتفصيل)?:\s*(.+)$/m.exec(x.sum||'')||[])[1]||'').trim();
@@ -1541,7 +1542,7 @@ const geoL=h=>h.replace(/[\u200e]?(-?\d{1,2}\.\d{3,})[\u200e]?, ?[\u200e]?(-?\d{
 const ft2=t=>ft(t,1).replace(' · ','<br>');
 function draw(){
   const toks=NQ($('supq').value.trim()).split(/\s+/).filter(Boolean),f=$('supf').dataset.v||'',t=$('supt').dataset.v||'';
-  $('supqx').hidden=!toks.length;$('sup').classList.toggle('srchon',toks.length>0);try{railUpd()}catch(e){}
+  if(toks.length&&LK!=='q|'+$('supq').value+'|'+QS){LK='q|'+$('supq').value+'|'+QS;LIM=40}$('supqx').hidden=!toks.length;$('sup').classList.toggle('srchon',toks.length>0);try{railUpd()}catch(e){}
   admBar();{const z=SECS.find(q=>q[0]===SEC),P=[z&&z[1],f&&'من '+fd(f),t&&'إلى '+fd(t)].filter(Boolean);$('fltt').textContent=P.length?'التصفية: '+P.join('، '):'تصفية حسب النوع والتاريخ';$('flt').classList.toggle('act',P.length>0)}setTimeout(()=>{const T=$('suptab'),b=T.querySelector('.on');if(b&&T.scrollWidth>T.clientWidth+4){const r=b.getBoundingClientRect(),q=T.getBoundingClientRect();T.scrollBy({left:r.left+r.width/2-q.left-q.width/2,behavior:'smooth'})}},0);const base=ALL.filter(x=>inS(x)&&(!f||x.date>=f)&&(!t||x.date<=t)&&(!toks.length||toks.every(w=>HS(x).includes(w))));
   if(toks.length){
     const G=[['all','الكل'],['p','بانتظار'],['ok','معتمد'],['no','مرفوض']];
@@ -1550,7 +1551,7 @@ function draw(){
     VIEW=base.filter(x=>QS==='all'||QG(x)===QS).sort((a,b)=>b.ts-a.ts);
     $('supqh').innerHTML=`نتائج البحث عن «${esc($('supq').value.trim())}»: <b>${AD(VIEW.length)}</b> من ${AD(ALL.length)} طلب`;
     const pend=ALL.filter(x=>stOf(x)==='nw').length;$('supb').textContent=pend?AD(pend):'';$('supk').innerHTML='';
-    $('supl').innerHTML=VIEW.length?VIEW.map((x,i)=>card(x,i)).join(''):'<div class="emp">لا توجد نتائج. جرّب جزءاً من الاسم، أو آخر أحرف الرقم المرجعي.</div>';
+    $('supl').innerHTML=VIEW.length?VIEW.slice(0,LIM).map((x,i)=>card(x,i)).join('')+(VIEW.length>LIM?'<button type="button" class="sq all" id="supmore" style="margin-top:12px">عرض المزيد · '+AD(VIEW.length-LIM)+' متبقٍ</button>':''):'<div class="emp">لا توجد نتائج. جرّب جزءاً من الاسم، أو آخر أحرف الرقم المرجعي.</div>';
     return}
   $('supqh').innerHTML='';
   $('suptab').innerHTML=TABS().map(([k,l])=>`<button type="button" class="${TAB===k?'on':''}" data-tab="${k}">${l}<b>${AD(base.filter(x=>inT(x,k)).length)}</b></button>`).join('');
@@ -1589,14 +1590,34 @@ function card(x,i){if(x.inc)return cardInc(x,i);const m=x.meta||{},n=nn(x),d=DEC
  const ac=!seen?'<div class="ac"><button class="ab pr" data-a="recv">استلام الطلب ومراجعته</button></div>':!dec?'<div class="ac"><button class="ab ok" data-a="ok">✓ اعتماد</button><button class="ab rt" data-a="rt">↺ تعديل</button><button class="ab no" data-a="no">✕ رفض</button><button class="ab ln" data-a="view">معاينة المستند</button></div>':'<div class="ac"><button class="ab" data-a="view">المستند</button><button class="ab" data-a="undo">تراجع</button></div>';
  return `<div class="rq ${s}${agA(x)}" data-i="${i}" data-vk="${esc(x.id)}"><div class="hd"><div class="av"><svg viewBox="0 0 24 24">${ICON}</svg></div><div class="hb"><h4>استلام وتسليم الوردية</h4><div class="sub">${esc(x.day||'')} ${esc(fd(x.date))} · وردية ${esc(x.shift||'')}<br>اللوحة: <b>${esc(x.plate||'—')}</b>${m.vt?' · '+esc(m.vt):''}${m.odo?' · عداد '+AD(esc(m.odo)):''}${m.site?'<br>'+esc(m.site)+(m.city?' · '+esc(m.city):''):''}</div></div><span class="pill">${agP(x,ST[s])}</span></div>${tl}${pt}${nt}${dcs}${ac}</div>`}
 
-function pubDec(x){if(!x.inc)return;const d=DEC[x.id]||{};SAIF.pub('-d','قرار على طلب',Object.assign({},d,{id:x.id,s:d.s||'rv',note:d.note||'',by:d.by||'',at:d.at||Date.now()})).catch(()=>toast('تعذر إبلاغ الموظف تلقائياً — تحقق من الإنترنت'))}
+/* القرارات التي لم تصل للخادم بعد: تُحفظ هنا وتُعاد حتى تصل، فلا يعرض جوال المشرف قراراً لا يراه الموظف والمنسق */
+let OUT={};try{OUT=JSON.parse(localStorage.getItem('tk_sup_out')||'{}')||{}}catch(e){}
+const svOut=()=>{try{localStorage.setItem('tk_sup_out',JSON.stringify(OUT))}catch(e){}},outOf=id=>{const o=OUT[id];return o&&o.me===meU()?o:null},SRV=id=>((window.SAIF_CLOUD&&SAIF_CLOUD.reqs)||[]).find(z=>z.id===id);
+const redraw=async()=>{if($('sup').classList.contains('on')){ALL=await loadAll();draw()}hb()};
+function pubDec(x){if(!x.inc)return;const d=DEC[x.id]||{},p=Object.assign({},d,{id:x.id,s:d.s||'rv',note:d.note||'',by:d.by||'',at:d.at||Date.now()}),c=window.SAIF_CLOUD&&SAIF_CLOUD.on,z=outOf(x.id);
+ if(!c){SAIF.pub('-d','قرار على طلب',p).catch(()=>toast('تعذر إبلاغ الموظف تلقائياً — تحقق من الإنترنت'));return}
+ OUT[x.id]={me:meU(),p,base:z?z.base:((SRV(x.id)||{}).at||0),t:x.t};svOut();outSend(x.id)}
+async function outSend(id){const o=outOf(id);if(!o||o.go)return;
+ if(navigator.onLine===false){if(!o.late){o.late=1;svOut();setTimeout(()=>{toast('لا يوجد إنترنت. حُفظ القرار وسيُرسل تلقائياً عند رجوعه');redraw()},700)}return}
+ Object.defineProperty(o,'go',{value:1,configurable:true});let e0=null;try{await SAIF.pub('-d','قرار على طلب',o.p)}catch(e){e0=e||{}}delete o.go;
+ if(OUT[id]!==o){if(outOf(id))outSend(id);return}
+ if(!e0){delete OUT[id];svOut();if(o.late){toast('✓ وصل القرار المتأخر: '+(o.t||''));redraw()}return}
+ if(e0.code==='permission-denied'||e0.code==='not-found'){delete OUT[id];svOut();toast('لم يُقبل القرار من الخادم، وعاد الطلب لحالته الفعلية');await pollIn();redraw();return}
+ if(!o.late){o.late=1;svOut();toast('تعذر إرسال القرار. حُفظ وسيُعاد إرساله تلقائياً');redraw()}}
+/* إعادة الإرسال: عند رجوع الإنترنت، وكل نصف دقيقة. وإذا تغيّر الطلب من جهاز آخر أثناء الانقطاع يُعتمد ما في الخادم */
+/* عند الخروج لا تبقى بيانات الطلبات على الجهاز؛ تُقرأ من الخادم عند الدخول التالي. القرارات غير المرسلة تبقى لصاحبها */
+addEventListener('saif:logout',()=>{if(!(window.SAIF_CLOUD&&SAIF_CLOUD.on))return;INC.length=0;ALL=[];VIEW=[];DEC={};HSC.clear();try{localStorage.removeItem('tk_sup_in');localStorage.removeItem('tk_sup_dec')}catch(e){}$('supl').innerHTML=''});
+let OT=0;function outAll(now){if(!(window.SAIF_CLOUD&&SAIF_CLOUD.on&&SAIF_CLOUD.prof))return;if(!now&&Date.now()-OT<30000)return;OT=Date.now();
+ Object.keys(OUT).forEach(id=>{const o=outOf(id),r=SRV(id);if(!o||o.go||!(SAIF_CLOUD.reqs||[]).length)return;if(r&&(r.at||0)!==o.base&&r.at!==o.p.at){delete OUT[id];svOut();toast('تغيّر الطلب من جهاز آخر، فعُرضت حالته الأحدث: '+(o.t||''));pollIn().then(redraw);return}outSend(id)})}
+addEventListener('online',()=>outAll(1));
+const outTag=x=>{const o=outOf(x.id);return o&&o.late?'<div class="nb" role="status"><b>لم يصل القرار بعد</b><br>محفوظ على جوالك، وسيُرسل تلقائياً عند رجوع الإنترنت.</div>':''};
 function msgFor(x,d){const ok=d.s==='ok';return (ok?'✅ تم قبول طلبك':'❌ تم رفض طلبك')+'\n'+x.t+'\n'+String(x.sum).split('\n').slice(1,4).join('\n')+(d.note?'\n'+(ok?'ملاحظة المشرف: ':'سبب الرفض: ')+d.note:'')+'\nالمشرف: '+(d.by||'')+' · '+ft(d.at)}
 function cardInc(x,i){const d=DEC[x.id]||{},s=stOf(x),dec=!!d.s&&s!=='fw',seen=!!(d.seen||d.s);
  if(FWK(x)&&x.d)return cardFw(x,i,d,s,dec,seen);
  const tl=`<div class="tl"><div class="st d"><i></i>وصل الطلب<small>${ft(x.ts,1)}</small></div><div class="st${seen?' d':''}"><i></i>استلمه المشرف<small>${d.seen?ft(d.seen,1):''}</small></div><div class="st${dec?' d f':''}"><i></i>${dec?ST[s]:(x.d?'القبول / الرفض':'الاطلاع')}<small>${dec?ft(d.at,1):''}</small></div></div>`;
  const dcs=dec?`<div class="dc"><b>${ST[s]}</b> بواسطة ${esc(d.by||'المشرف')} · ${ft(d.at)}${d.note?'<br>'+(s==='no'?'سبب الرفض: ':'ملاحظة: ')+'«'+esc(d.note)+'»':''}</div>`:'';
  const ac=isAdm()?admAc(x,d):!seen?'<div class="ac"><button class="ab pr" data-a="recv">استلام الطلب</button></div>':!dec?(x.d?'<div class="ac c2"><button class="ab ok" data-a="ok">✓ قبول</button><button class="ab no" data-a="no">✕ رفض</button></div>':'<div class="ac"><button class="ab pr" data-a="sn">تم الاطلاع</button></div>'):'<div class="ac">'+(s==='ok'||s==='no'?'<button class="ab pr" data-a="vdoc">معاينة سند '+(s==='ok'?'القبول':'الرفض')+'</button>':'')+'<button class="ab" data-a="undo">تراجع</button></div>';
- return `<div class="rq ${s}${agA(x)}" data-i="${i}" data-vk="${esc(x.id)}"><div class="hd"><div class="av"><svg viewBox="0 0 24 24"><path d="M7 3h8l4 4v14H7zM14 3v5h5M10 12h6M10 16h6"/></svg></div><div class="hb"><h4>${esc(x.t)}</h4><div class="sub">${x.ref?'<b dir="ltr" style="color:var(--gold2)">'+esc(x.ref)+'</b><br>':''}من: <b>${esc(x.name||'—')}</b> · إلى: ${esc(x.sup)}<br>${x.d?'يحتاج قبول أو رفض':'للاطلاع فقط'}</div></div><span class="pill">${agP(x,ST[s])}</span><button type="button" class="dvb" data-a="vdoc" aria-label="عرض المستند كاملاً" title="عرض المستند كاملاً"><svg viewBox="0 0 24 24"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button></div>${tl}${ovl(x)}<pre class="sb2">${geoL(esc(body(x)))}</pre>${dcs}${ac}</div>`}
+ return `<div class="rq ${s}${agA(x)}" data-i="${i}" data-vk="${esc(x.id)}"><div class="hd"><div class="av"><svg viewBox="0 0 24 24"><path d="M7 3h8l4 4v14H7zM14 3v5h5M10 12h6M10 16h6"/></svg></div><div class="hb"><h4>${esc(x.t)}</h4><div class="sub">${x.ref?'<b dir="ltr" style="color:var(--gold2)">'+esc(x.ref)+'</b><br>':''}من: <b>${esc(x.name||'—')}</b> · إلى: ${esc(x.sup)}<br>${x.d?'يحتاج قبول أو رفض':'للاطلاع فقط'}</div></div><span class="pill">${agP(x,ST[s])}</span><button type="button" class="dvb" data-a="vdoc" aria-label="عرض المستند كاملاً" title="عرض المستند كاملاً"><svg viewBox="0 0 24 24"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button></div>${tl}${ovl(x)}<pre class="sb2">${geoL(esc(body(x)))}</pre>${dcs}${outTag(x)}${ac}</div>`}
 const xlBox=d=>d.xf?'<div class="xlb"><svg viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9.5 12.5l4 5M13.5 12.5l-4 5"/></svg><span><b dir="auto">'+esc(d.xf)+'</b><small>نموذج Excel من '+esc(d.hBy||'المنسق')+'</small></span><button type="button" class="ab" data-a="xlv">معاينة</button><button type="button" class="ab" data-a="xld">تنزيل</button></div>':'';
 const admAc=(x,d)=>'<div class="ac"><button class="ab pr" data-a="vdoc">معاينة '+(d.s==='ok'?'سند القبول':d.s==='no'?'سند الرفض':'المستند')+'</button></div>';
 /* من يحق له التراجع عن آخر خطوة */
@@ -1620,7 +1641,7 @@ function cardFw(x,i,d,s0,dec0,seen){const s=s0,dec=dec0&&s!=='xs',fw=!!d.fwTo,my
  else if(s==='xs')ac=mySup(d)?'<div class="ac c2"><button class="ab ok" data-a="fin">✓ اعتماد نهائي</button><button class="ab rt" data-a="bk">↺ إعادة للمنسق</button></div>':wt('بانتظار الاعتماد النهائي من المشرف '+esc(d.sBy||''))+'<div class="ac">'+un('سحب الملف وتعديله')+'</div>';
  else ac='<div class="ac">'+(s==='ok'||s==='no'?'<button class="ab pr" data-a="vdoc">معاينة سند '+(s==='ok'?'القبول':'الرفض')+'</button>':'')+un('تراجع')+'</div>';
  const cls=s==='fw'||s==='xs'?'rv':s;
- return '<div class="rq '+cls+agA(x)+'" data-i="'+i+'" data-vk="'+esc(x.id)+'"><div class="hd"><div class="av"><svg viewBox="0 0 24 24"><path d="M7 3h8l4 4v14H7zM14 3v5h5M10 12h6M10 16h6"/></svg></div><div class="hb"><h4>'+esc(x.t)+'</h4><div class="sub">'+(x.ref?'<b dir="ltr" style="color:var(--gold2)">'+esc(x.ref)+'</b><br>':'')+'من: <b>'+esc(x.name||'—')+'</b> · إلى: '+esc(x.sup)+(fp?'<br>رقم طلب البصمة: <b dir="ltr" style="color:var(--gold2)">'+esc(fp)+'</b>':'')+'</div></div><span class="pill">'+agP(x,s==='fw'?(my?(d.bkNote?'أُعيد إليك':'محوّل إليك'):'عند المنسق'):s==='xs'?(mySup(d)?'بانتظار اعتمادك':'عند المشرف'):s==='ok'&&fw?'معتمد ومُدرج ✓':ST[s])+'</span><button type="button" class="dvb" data-a="vdoc" aria-label="عرض المستند كاملاً" title="عرض المستند كاملاً"><svg viewBox="0 0 24 24"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button></div>'+tl+ovl(x)+'<pre class="sb2">'+geoL(esc(body(x)))+'</pre>'+dcs+ac+'</div>'}
+ return '<div class="rq '+cls+agA(x)+'" data-i="'+i+'" data-vk="'+esc(x.id)+'"><div class="hd"><div class="av"><svg viewBox="0 0 24 24"><path d="M7 3h8l4 4v14H7zM14 3v5h5M10 12h6M10 16h6"/></svg></div><div class="hb"><h4>'+esc(x.t)+'</h4><div class="sub">'+(x.ref?'<b dir="ltr" style="color:var(--gold2)">'+esc(x.ref)+'</b><br>':'')+'من: <b>'+esc(x.name||'—')+'</b> · إلى: '+esc(x.sup)+(fp?'<br>رقم طلب البصمة: <b dir="ltr" style="color:var(--gold2)">'+esc(fp)+'</b>':'')+'</div></div><span class="pill">'+agP(x,s==='fw'?(my?(d.bkNote?'أُعيد إليك':'محوّل إليك'):'عند المنسق'):s==='xs'?(mySup(d)?'بانتظار اعتمادك':'عند المشرف'):s==='ok'&&fw?'معتمد ومُدرج ✓':ST[s])+'</span><button type="button" class="dvb" data-a="vdoc" aria-label="عرض المستند كاملاً" title="عرض المستند كاملاً"><svg viewBox="0 0 24 24"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button></div>'+tl+ovl(x)+'<pre class="sb2">'+geoL(esc(body(x)))+'</pre>'+dcs+outTag(x)+ac+'</div>'}
 function ovl(x){if(x.k!=='leave'||!x.x||!x.x.from)return '';const a=x.x.from,b=x.x.to||a,st=(x.x.site||'').trim();
  const L=ALL.filter(y=>y.id!==x.id&&y.k==='leave'&&y.x&&y.x.from&&(y.x.site||'').trim()===st&&stOf(y)!=='no'&&y.x.from<=b&&(y.x.to||y.x.from)>=a);
  return L.length?'<div class="nb"><b>⚠ تتداخل مع '+AD(L.length)+(L.length>2?' إجازات':' إجازة')+' في نفس الموقع'+(st?' ('+esc(st)+')':'')+'</b><ul>'+L.map(y=>'<li>'+esc(y.name||'—')+': '+'من '+esc(fd(y.x.from))+' إلى '+esc(fd(y.x.to||y.x.from))+' · '+ST[stOf(y)]+'</li>').join('')+'</ul></div>':''}
@@ -1702,7 +1723,7 @@ function railUpd(){const nav=$('suprail');if(!nav)return;const sr=!!$('supq').va
   if($('supq').value){$('supq').value='';QS='all'}TAB=b.dataset.rt;SEC='all';saifMove($('supl'),draw);$('sup').scrollTo({top:0,behavior:'smooth'})});
  addEventListener('resize',()=>{try{railUpd()}catch(e){}})})();
 
-$('supq').addEventListener('input',draw);['sups','supn'].forEach(i=>{$(i).addEventListener('input',draw);$(i).addEventListener('change',draw)});
+{let qt;$('supq').addEventListener('input',()=>{clearTimeout(qt);qt=setTimeout(draw,$('supq').value?130:0)})}['sups','supn'].forEach(i=>{$(i).addEventListener('input',draw);$(i).addEventListener('change',draw)});
 
 function impCode(t){const m=/\[\[SAIF:([A-Za-z0-9+\/=]+)\]\]/.exec(t||'');if(!m)return 0;let r;try{r=JSON.parse(decodeURIComponent(escape(atob(m[1]))))}catch(e){return 0}
  if(!r||!r.id||!r.t)return 0;if(!INC.some(z=>z.id===r.id)){INC.push(r);svI()}return r}
@@ -1786,10 +1807,11 @@ $('supvx').onclick=()=>$('supv').classList.remove('on');
 
 let PT=0;
 function ping(n,r){NOTI=1;const m=n>1?'📨 وصلك '+AD(n)+' طلبات جديدة':'📨 وصلك طلب جديد: '+r.t+(r.name?' — '+r.name:'');toast(m);try{navigator.vibrate&&navigator.vibrate([80,60,80])}catch(e){}try{if(document.hidden&&Notification.permission==='granted')new Notification('طلب جديد',{body:m})}catch(e){}}
-async function pollIn(){if(!(typeof authed!=='undefined'&&authed&&isStaff()))return;let L;try{L=await SAIF.poll('-r')}catch(e){return}let n=0,last=null;
+async function pollIn(){if(!(typeof authed!=='undefined'&&authed&&isStaff()))return;outAll();let L;try{L=await SAIF.poll('-r')}catch(e){return}let n=0,last=null;
  let dc=0,fwn=0,fwl=null,xn=0;const CL=window.SAIF_CLOUD&&SAIF_CLOUD.on;
  for(let r of L){if(r&&r.id&&r.t&&r.k!=='handover'&&r.k!=='visit'&&!INC.some(z=>z.id===r.id)){if(r.pages&&r.pages.length){try{window.saifKeepDoc&&window.saifKeepDoc(r.id,{pages:r.pages,t:r.t})}catch(e){}r=Object.assign({},r);delete r.pages}const dd=r.dec;r=Object.assign({},r);delete r.dec;INC.push(r);if(dd){DEC[r.id]=dd;dc=1;if(dd.s==='fw'&&mine(dd)){fwn++;fwl=r}if(dd.s==='xs'&&mySup(dd))xn++}else if(role()==='sup'){n++;last=r}else dc=1}
- else if(CL&&r&&r.dec){const o=DEC[r.id]||{};if(JSON.stringify(o)!==JSON.stringify(r.dec)&&(r.dec.at||0)>=(o.at||0)){if(r.dec.s==='fw'&&mine(r.dec)&&o.s!=='fw'){fwn++;fwl=r}if(r.dec.s==='xs'&&mySup(r.dec)&&o.s!=='xs')xn++;DEC[r.id]=r.dec;dc=1}}}
+ else if(CL&&r&&!r.dec){if(DEC[r.id]&&!outOf(r.id)){delete DEC[r.id];dc=1}}
+ else if(CL&&r&&r.dec){const o=DEC[r.id]||{};if(JSON.stringify(o)!==JSON.stringify(r.dec)&&!outOf(r.id)){if(r.dec.s==='fw'&&mine(r.dec)&&o.s!=='fw'){fwn++;fwl=r}if(r.dec.s==='xs'&&mySup(r.dec)&&o.s!=='xs')xn++;DEC[r.id]=r.dec;dc=1}}}
  if(xn)toast('📎 وصلك من المنسق ملف Excel للاعتماد النهائي');
  if(fwn){toast(fwn>1?'📨 حُوّل إليك '+AD(fwn)+' طلبات':'📨 حُوّل إليك طلب: '+fwl.t+(fwl.name?' — '+fwl.name:''));try{navigator.vibrate&&navigator.vibrate([80,60,80])}catch(e){}try{if(document.hidden&&Notification.permission==='granted')new Notification('طلب محوّل إليك',{body:fwl.t})}catch(e){}}
  if(dc)sv();if(isPay())ALL=await loadAll();if(!n&&!dc)return;svI();if(n)ping(n,last);if($('sup').classList.contains('on')){ALL=await loadAll();draw()}hb()}
