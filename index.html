@@ -3414,58 +3414,83 @@ html #sup .rq.ag-o .pill{color:#8f4508!important;border-color:currentColor!impor
 @media(prefers-reduced-motion:reduce){#acct .pg i.c::after{opacity:.35}#acct *,#acct *::after,#sup *,#sn *,#flt *,#sutoast,.panel iframe,#rdv,#supv,#suprp,#acct.on .in,#sup.on>.w{animation:none!important;transition:none!important}}
 </style>
 <style id="sup-press">
-/* ===== لوحة المشرف: سهم لكل قسم وحركة عند الضغط. الشكل نفسه لم يتغير ===== */
-#sup.svm #suprail .rt{overflow:hidden;transition:transform .22s var(--out),background-color .2s!important;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
-#sup.svm #suprail .rt>*{position:relative;z-index:1}#sup.svm #suprail .rt b{top:auto;left:auto}
+/* ===== لوحة المشرف: سهم لكل قسم وحركة عند الضغط. الشكل نفسه لم يتغير =====
+   الحركات مأخوذة بتصرف من UI Moments (github.com/guanmo-ai/ui-moments) برخصة MIT، Copyright (c) 2026 guanmo-ai */
+#sup.svm{--spr:cubic-bezier(.3,1.45,.5,1);--eas:cubic-bezier(.16,1,.3,1)}
+#sup.svm #suprail .rt{overflow:hidden;transition:scale .42s var(--spr)!important;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+#sup.svm #suprail .rt>*{position:relative;z-index:1}#sup.svm #suprail .rt b{top:auto;left:auto;transition:scale .42s var(--spr)}
+#sup.svm #suprail .rt span{transition:color .18s .06s}#sup.svm #suprail .rt svg{overflow:visible;transition:stroke .18s .04s}
 /* السهم */
-#sup.svm #suprail .rt::after{content:"";position:relative;z-index:1;flex:none;width:8px;height:8px;margin-inline:2px 6px;border:solid var(--mu);border-width:0 0 1.8px 1.8px;transform:rotate(45deg);opacity:.75;transition:transform .22s var(--out),border-color .2s,opacity .2s}
+#sup.svm #suprail .rt::after{content:"";position:relative;z-index:1;flex:none;width:8px;height:8px;margin-inline:2px 6px;border:solid var(--mu);border-width:0 0 1.8px 1.8px;rotate:45deg;opacity:.75;transition:translate .42s var(--spr),border-color .18s .12s,opacity .2s}
 #sup.svm #suprail .rt.on::after{border-color:var(--gold);opacity:1}
-/* ضوء ذهبي يمشي من الأيقونة إلى السهم */
-#sup.svm #suprail .rt::before{display:block!important;content:""!important;position:absolute;z-index:0;top:0!important;bottom:0!important;left:0;right:0!important;width:auto!important;border-radius:inherit!important;background:linear-gradient(270deg,rgba(201,174,127,.55),rgba(201,174,127,.2))!important;transform:scaleX(0);transform-origin:100% 50%;opacity:0}
-#sup.svm #suprail .rt.pk{transform:scale(.96)}
-#sup.svm #suprail .rt.pk::before{opacity:1;transform:none;transition:transform .26s var(--out)}
-#sup.svm #suprail .rt.pk svg{stroke:var(--gold2)!important;animation:spIc .42s var(--out)}
-#sup.svm #suprail .rt.pk::after{border-color:var(--gold2);opacity:1;animation:spAr .42s var(--out) both}
-#sup.svm #suprail .rt.pk span{transform:translateX(-5px)}#sup.svm #suprail .rt span{transition:transform .22s var(--out)}
-@keyframes spIc{35%{transform:scale(.78)}70%{transform:scale(1.18)}}
-@keyframes spAr{45%{transform:translateX(-12px) rotate(45deg);opacity:0}46%{transform:translateX(12px) rotate(45deg);opacity:0}}
-/* الأيقونة نفسها تتحرك حسب القسم */
-#sup.svm #suprail .rt svg *{transform-box:view-box;transform-origin:12px 12px}
-#sup.svm .rt.pk[data-rt=p] svg path{animation:spTurn .5s var(--out)}
-#sup.svm .rt.pk[data-rt=co] svg path:first-child{animation:spFly .45s var(--out)}
-#sup.svm .rt.pk[data-rt=ok] svg path,#sup.svm .rt.pk[data-rt=xs] svg path:last-child,#sup.svm .rt.pk[data-go=supvq] svg path{stroke-dasharray:30;animation:spDraw .45s var(--out)}
-#sup.svm .rt.pk[data-rt=no] svg{animation:spNo .4s ease-in-out}
-#sup.svm .rt.pk[data-rt=ar] svg rect{animation:spLid .45s var(--out)}
-#sup.svm .rt.pk[data-go=suprep] svg path:first-child{transform-origin:12px 20px;animation:spGrow .45s var(--out)}
-#sup.svm .rt.pk[data-go=supcsv] svg{animation:spDrop .42s var(--out)}
-@keyframes spTurn{from{transform:rotate(-360deg)}}
-@keyframes spFly{45%{transform:translateX(7px);opacity:0}46%{transform:translateX(-9px);opacity:0}}
-@keyframes spDraw{from{stroke-dashoffset:30}}
-@keyframes spNo{20%,60%{transform:translateX(-4px) rotate(-8deg)}40%,80%{transform:translateX(4px) rotate(8deg)}}
-@keyframes spLid{45%{transform:translateY(-4px) rotate(-10deg)}}
-@keyframes spGrow{from{transform:scaleY(.15)}}
-@keyframes spDrop{40%{transform:translateY(5px)}70%{transform:translateY(-2px)}}
-@media(prefers-reduced-motion:reduce){#sup.svm #suprail .rt,#sup.svm #suprail .rt::before,#sup.svm #suprail .rt::after{transition:none!important;animation:none!important}#sup.svm #suprail .rt.pk{transform:none}}
+/* الحبر: ينتشر من مكان الإصبع ويملأ القسم، ويرجع إذا رفع إصبعه بدون اختيار (Ink Switch) */
+#sup.svm #suprail .rt::before{display:block!important;content:""!important;position:absolute;z-index:0;top:0!important;bottom:0!important;left:0!important;right:0!important;width:auto!important;border-radius:inherit!important;background:var(--acc)!important;clip-path:circle(0 at var(--ix,90%) var(--iy,50%));transition:clip-path .38s var(--eas)}
+#sup.svm #suprail .rt.pk::before{clip-path:circle(110% at var(--ix,90%) var(--iy,50%));transition:clip-path .5s cubic-bezier(.3,.6,.3,1)}
+#sup.svm #suprail .rt.pk{scale:.95}
+#sup.svm #suprail .rt.pk.up{scale:1.02}
+#sup.svm #suprail .rt.pk span{color:var(--accInk)}#sup.svm #suprail .rt.pk svg{stroke:#d9c295!important}html:not([data-theme=light]) #sup.svm #suprail .rt.pk svg{stroke:var(--accInk)!important}
+#sup.svm #suprail .rt.pk::after{border-color:var(--accInk);opacity:1;translate:-5px 0}
+#sup.svm #suprail .rt.pk b{scale:1.15}
+.spx{position:fixed;z-index:130;width:0;height:0;pointer-events:none}.spx i{position:absolute;width:7px;height:7px;margin:-3.5px;border-radius:50%;background:#c9ae7f;opacity:0}.spx i:nth-child(even){width:5px;height:5px;margin:-2.5px;background:#3f9d68}.spx u{position:absolute;inset:-18px;border:2px solid #c9ae7f;border-radius:50%;opacity:0}
+.spx svg{position:absolute;left:-12px;top:-12px;width:24px;height:24px;fill:none;stroke:#d9c295;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}html:not([data-theme=light]) .spx svg{stroke:var(--accInk)}
+/* شريط الأقسام: التحديد ينقلب مثل الورقة إلى القسم الجديد (Leaf Tabs) */
+#sup.svm #suptab{position:relative;perspective:420px}#sup.svm #suptab button{position:relative;z-index:1}
+#sup.svm #suptab .leaf{position:absolute;z-index:2;border-radius:14px;background:var(--acc);pointer-events:none}
+#sup.svm #suptab.fl button.on{background:var(--card)!important;border-color:var(--line)!important;color:var(--tx)!important;transition:none!important}
+@media(prefers-reduced-motion:reduce){#sup.svm #suprail .rt,#sup.svm #suprail .rt::before,#sup.svm #suprail .rt::after{transition:none!important}#sup.svm #suprail .rt.pk{scale:1}}
 </style>
 <script>
 /* حركة الضغط على أقسام لوحة المشرف: تظهر الضغطة أولاً ثم يفتح القسم، وتدخل الطلبات بالتتابع */
 (function(){
-var sup=document.getElementById('sup'),nav=document.getElementById('suprail'),L=document.getElementById('supl'),tb=document.getElementById('suptab');if(!sup||!nav||!L)return;
-var T=0,t0=0,cur=null,wait=false;
-function on(b){if(cur&&cur!==b)cur.classList.remove('pk');cur=b;if(!b.classList.contains('pk')){t0=performance.now();b.classList.add('pk')}}
-function off(){clearTimeout(T);if(cur&&!wait){cur.classList.remove('pk');cur=null}}
+var sup=document.getElementById('sup'),nav=document.getElementById('suprail'),L=document.getElementById('supl'),tb=document.getElementById('suptab');if(!sup||!nav||!L||!L.animate)return;
+var T=0,t0=0,cur=null,wait=false,OUT='cubic-bezier(.15,.75,.3,1)';
+function live(){return sup.classList.contains('svm')&&!saifCalm()}
+function fx(b,h){var r=b.querySelector('svg').getBoundingClientRect(),d=document.createElement('div');d.className='spx';d.setAttribute('aria-hidden','true');d.style.left=r.left+r.width/2+'px';d.style.top=r.top+r.height/2+'px';d.innerHTML=h;sup.appendChild(d);setTimeout(function(){d.remove()},800);return d}
+function A(e,k,o){e&&e.animate(k,o)}
+var turn=[0,18,-15,11,-7,3,0].map(function(d){return{rotate:d+'deg'}});
+/* حركة أيقونة كل قسم */
+var IC={
+ p:function(s,b){A(s,turn,{duration:620,easing:'ease-out'});A(s.querySelector('path'),[{rotate:'0deg'},{rotate:'360deg'}],{duration:620,easing:'cubic-bezier(.45,.05,.25,1)'})},
+ co:function(s,b){var w=b.offsetWidth-74,d=fx(b,'<svg viewBox="0 0 24 24"><path d="M3 3l8 8M3 3l6 18 4-8 8-4-18-6Z"/></svg>');
+  A(s,[{opacity:0},{opacity:0,offset:.8},{opacity:1}],{duration:620});
+  A(d.firstChild,[{transform:'none',opacity:1},{transform:'translate(5px,3px) rotate(8deg)',opacity:1,offset:.22},{transform:'translate('+(-w*.5)+'px,-9px) rotate(-22deg)',opacity:1,offset:.62},{transform:'translate('+(-w)+'px,0) rotate(-40deg) scale(.55)',opacity:0}],{duration:560,easing:'cubic-bezier(.45,0,.6,.7)',fill:'forwards'})},
+ ok:function(s,b){A(s,[{scale:1},{scale:.7},{scale:1.28},{scale:.95},{scale:1}],{duration:520,easing:'ease-out'});draw(s.querySelector('path'),80);
+  var h='<u></u>',i;for(i=0;i<10;i++)h+='<i></i>';var d=fx(b,h);A(d.firstChild,[{scale:.4,opacity:.9},{scale:1.55,opacity:0}],{duration:520,easing:'cubic-bezier(.2,.7,.3,1)'});
+  [].forEach.call(d.querySelectorAll('i'),function(e,i){var a=i/10*Math.PI*2+.2,q=i%2?30:40;A(e,[{transform:'none',opacity:1},{transform:'translate('+Math.cos(a)*q+'px,'+Math.sin(a)*q+'px) scale(.2)',opacity:0}],{duration:560,delay:60,easing:OUT})})},
+ xs:function(s){A(s,[{scale:.7},{scale:1.15,offset:.6},{scale:1}],{duration:420,easing:'ease-out'});draw(s.lastElementChild,90)},
+ no:function(s,b){var k=[0,-7,6,-5,4,-2,0].map(function(x){return{translate:x+'px 0'}});A(b.querySelector('span'),k,{duration:420,easing:'ease-out'});A(s,k,{duration:420,easing:'ease-out'});draw(s.querySelector('path'),60)},
+ ar:function(s){A(s.querySelector('rect'),[{transform:'none'},{transform:'translate(2px,-5px) rotate(14deg)',offset:.45},{transform:'none'}],{duration:560,easing:'cubic-bezier(.3,.9,.4,1)'});A(s.lastElementChild,[{translate:'0 3px'},{translate:'0 -1px',offset:.6},{translate:'0 0'}],{duration:480})},
+ suprep:function(s){A(s.firstElementChild,[{transform:'scaleY(.1)'},{transform:'scaleY(1.12)',offset:.7},{transform:'none'}],{duration:520,easing:'ease-out'})},
+ supcsv:function(s){A(s,[{translate:'0 0'},{translate:'0 6px',offset:.4},{translate:'0 -3px',offset:.7},{translate:'0 0'}],{duration:480,easing:'ease-out'})},
+ supvq:function(s){A(s,[{rotate:'0deg',scale:1},{rotate:'45deg',scale:.72,offset:.45},{rotate:'90deg',scale:1}],{duration:520,easing:'cubic-bezier(.3,1.2,.5,1)'})},
+ z:function(s){A(s,[{scale:1},{scale:.72,offset:.3},{scale:1.2,offset:.65},{scale:1}],{duration:480,easing:'ease-out'})}};
+function draw(p,d){if(!p)return;var n=40;try{n=Math.ceil(p.getTotalLength())}catch(e){}A(p,[{strokeDasharray:n,strokeDashoffset:n},{strokeDasharray:n,strokeDashoffset:0}],{duration:400,delay:d,easing:'cubic-bezier(.16,1,.3,1)',fill:'backwards'})}
+function on(b,e){if(cur&&cur!==b)cur.classList.remove('pk','up');cur=b;if(b.classList.contains('pk'))return;t0=performance.now();
+ if(e&&e.clientX){var r=b.getBoundingClientRect();b.style.setProperty('--ix',e.clientX-r.left+'px');b.style.setProperty('--iy',e.clientY-r.top+'px');b.offsetWidth}
+ b.classList.add('pk')}
+function off(){clearTimeout(T);if(cur&&!wait){cur.classList.remove('pk','up');cur=null}}
 function enter(d){if(saifCalm())return;var n=0;[].some.call(L.querySelectorAll('.rq,.sq,.emp,h3'),function(e){if(e.getAttribute('aria-hidden')||e.parentElement.closest('.rq,.sq'))return;if(n>6)return true;
- e.animate([{opacity:0,transform:'translate(-34px,18px) scale(.94)'},{opacity:1,transform:'translate(3px,0) scale(1.004)',offset:.72},{opacity:1,transform:'none'}],{duration:440,delay:d+n++*55,easing:'cubic-bezier(.23,1,.32,1)',fill:'backwards'})})}
-nav.addEventListener('pointerdown',function(e){var b=e.target.closest('.rt');if(!b||wait||!sup.classList.contains('svm'))return;clearTimeout(T);T=setTimeout(function(){on(b)},45)});
+ e.animate([{opacity:0,transform:'translateY(46px) scale(.93)'},{opacity:1,transform:'translateY(-4px) scale(1.006)',offset:.68},{opacity:1,transform:'none'}],{duration:480,delay:d+n++*60,easing:'cubic-bezier(.23,1,.32,1)',fill:'backwards'})})}
+/* التحديد الأسود ينقلب من القسم القديم إلى الجديد، والعدد يتدحرج */
+function mark(){var o=tb&&tb.offsetWidth&&tb.querySelector('button.on');return o?{x:o.offsetLeft,w:o.offsetWidth,k:o.dataset.tab}:null}
+function leaf(o,d){var n=mark();if(!o||!n||o.k===n.k||!live())return;var b=tb.querySelector('button.on'),l=document.createElement('i');l.className='leaf';l.setAttribute('aria-hidden','true');
+ tb.querySelectorAll('.leaf').forEach(function(x){x.remove()});l.style.cssText='top:'+b.offsetTop+'px;height:'+b.offsetHeight+'px;left:0;width:'+n.w+'px';tb.appendChild(l);tb.classList.add('fl');
+ var q=o.w/n.w,t=n.x<o.x?-180:180,c=function(x,w){return x-(n.w-w)/2};
+ var a=l.animate([{transform:'translateX('+c(o.x,o.w)+'px) scaleX('+q+') rotateY(0deg)',filter:'brightness(1)'},{transform:'translateX('+(c(o.x,o.w)+n.x)/2+'px) translateZ(14px) rotateY('+t/2+'deg) scaleY(1.08)',filter:'brightness(1.5)',offset:.5},{transform:'translateX('+n.x+'px) rotateY('+t+'deg)',filter:'brightness(1)'}],{duration:460,delay:d,easing:'cubic-bezier(.45,.05,.25,1)',fill:'both'});
+ a.onfinish=a.oncancel=function(){l.remove();if(!tb.querySelector('.leaf'))tb.classList.remove('fl')};
+ setTimeout(function(){tb.classList.remove('fl')},d+330);
+ var m=b.querySelector('b');m&&(m.style.display='inline-block',m.animate([{transform:'translateY(90%)',opacity:0},{transform:'none',opacity:1}],{duration:380,delay:d+330,easing:'cubic-bezier(.2,.9,.3,1.3)',fill:'backwards'}))}
+nav.addEventListener('pointerdown',function(e){var b=e.target.closest('.rt');if(!b||wait||!sup.classList.contains('svm'))return;clearTimeout(T);T=setTimeout(function(){on(b,e)},40)});
 ['pointercancel','pointerleave'].forEach(function(k){nav.addEventListener(k,off)});
 document.addEventListener('pointerup',function(){setTimeout(off,60)});
-nav.addEventListener('click',function(e){var b=e.target.closest('.rt');if(!b||b._go||!sup.classList.contains('svm')||saifCalm())return;
- e.stopImmediatePropagation();e.preventDefault();if(wait)return;clearTimeout(T);on(b);wait=true;
- setTimeout(function(){b._go=1;try{b.click()}finally{b._go=0}
-  if(b.dataset.rt)enter(innerWidth<1024?110:0);
-  setTimeout(function(){wait=false;off()},200)},Math.max(60,230-(performance.now()-t0)))},true);
-/* شريط الأقسام أعلى القائمة: نفس دخول الطلبات */
-tb&&tb.addEventListener('click',function(e){if(e.target.closest('[data-tab]')&&sup.classList.contains('svm'))enter(0)});
+nav.addEventListener('click',function(e){var b=e.target.closest('.rt');if(!b||b._go||!live())return;
+ e.stopImmediatePropagation();e.preventDefault();if(wait)return;clearTimeout(T);on(b,e);wait=true;b.classList.add('up');
+ (IC[b.dataset.rt||b.dataset.go]||IC.z)(b.querySelector('svg'),b);
+ setTimeout(function(){var o=mark();b._go=1;try{b.click()}finally{b._go=0}
+  if(b.dataset.rt){var m=innerWidth<1024;enter(m?130:0);leaf(o,m?200:0)}
+  setTimeout(function(){wait=false;off()},220)},400)},true);
+if(tb){var old=null;tb.addEventListener('click',function(e){if(e.target.closest('[data-tab]'))old=mark()},true);
+ tb.addEventListener('click',function(e){if(old&&sup.classList.contains('svm')){leaf(old,0);enter(0)}old=null})}
 })();
 </script>
 <script>
