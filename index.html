@@ -1687,6 +1687,7 @@ let RK='';
 function railUpd(){const nav=$('suprail');if(!nav)return;const sr=!!$('supq').value.trim();
  const rk=role()+'|'+V();if(RK!==rk){RK=rk;const ic=p=>'<svg viewBox="0 0 24 24">'+p+'</svg>';
   $('railtabs').innerHTML=(isAdm()?'<small class="rh">الإدارة العامة</small>'+ADVS.map(([k,l])=>'<button type="button" class="rt" data-adv="'+k+'">'+ic(RIC[k==='all'?'ar':k==='sup'?'ok':'sht'])+'<span>'+l+'</span><b></b></button>').join(''):'')+'<small class="rh">الطلبات</small>'+TABS().map(([k,l])=>'<button type="button" class="rt" data-rt="'+k+'">'+ic(RIC[k])+'<span>'+l+'</span><b></b></button>').join('')}
+ $('sup').classList.toggle('svm',role()==='sup');
  nav.querySelectorAll('[data-adv]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.adv===ADV));
  nav.querySelectorAll('[data-rt]').forEach(b=>{const k=b.dataset.rt,c=ALL.filter(x=>inS(x)&&inT(x,k)).length;b.querySelector('b').textContent=c?AD(c):'';b.classList.toggle('on',!sr&&TAB===k);b.classList.toggle('hot',!isAdm()&&((k==='p'&&ALL.some(x=>stOf(x)==='nw'))||(k==='fw'&&c>0)||(k==='xs'&&ALL.some(needMe))))});
  const t=$('sup').querySelector('.top');if(t)$('sup').style.setProperty('--railtop',(t.offsetHeight+10)+'px')}
@@ -3412,6 +3413,61 @@ html #sup .rq.ag-o .pill{color:#8f4508!important;border-color:currentColor!impor
 @media(max-width:350px){#acct .nsv{font-size:13px}}
 @media(prefers-reduced-motion:reduce){#acct .pg i.c::after{opacity:.35}#acct *,#acct *::after,#sup *,#sn *,#flt *,#sutoast,.panel iframe,#rdv,#supv,#suprp,#acct.on .in,#sup.on>.w{animation:none!important;transition:none!important}}
 </style>
+<style id="sup-press">
+/* ===== لوحة المشرف: سهم لكل قسم وحركة عند الضغط. الشكل نفسه لم يتغير ===== */
+#sup.svm #suprail .rt{overflow:hidden;transition:transform .22s var(--out),background-color .2s!important;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+#sup.svm #suprail .rt>*{position:relative;z-index:1}#sup.svm #suprail .rt b{top:auto;left:auto}
+/* السهم */
+#sup.svm #suprail .rt::after{content:"";position:relative;z-index:1;flex:none;width:8px;height:8px;margin-inline:2px 6px;border:solid var(--mu);border-width:0 0 1.8px 1.8px;transform:rotate(45deg);opacity:.75;transition:transform .22s var(--out),border-color .2s,opacity .2s}
+#sup.svm #suprail .rt.on::after{border-color:var(--gold);opacity:1}
+/* ضوء ذهبي يمشي من الأيقونة إلى السهم */
+#sup.svm #suprail .rt::before{display:block!important;content:""!important;position:absolute;z-index:0;top:0!important;bottom:0!important;left:0;right:0!important;width:auto!important;border-radius:inherit!important;background:linear-gradient(270deg,rgba(201,174,127,.55),rgba(201,174,127,.2))!important;transform:scaleX(0);transform-origin:100% 50%;opacity:0}
+#sup.svm #suprail .rt.pk{transform:scale(.96)}
+#sup.svm #suprail .rt.pk::before{opacity:1;transform:none;transition:transform .26s var(--out)}
+#sup.svm #suprail .rt.pk svg{stroke:var(--gold2)!important;animation:spIc .42s var(--out)}
+#sup.svm #suprail .rt.pk::after{border-color:var(--gold2);opacity:1;animation:spAr .42s var(--out) both}
+#sup.svm #suprail .rt.pk span{transform:translateX(-5px)}#sup.svm #suprail .rt span{transition:transform .22s var(--out)}
+@keyframes spIc{35%{transform:scale(.78)}70%{transform:scale(1.18)}}
+@keyframes spAr{45%{transform:translateX(-12px) rotate(45deg);opacity:0}46%{transform:translateX(12px) rotate(45deg);opacity:0}}
+/* الأيقونة نفسها تتحرك حسب القسم */
+#sup.svm #suprail .rt svg *{transform-box:view-box;transform-origin:12px 12px}
+#sup.svm .rt.pk[data-rt=p] svg path{animation:spTurn .5s var(--out)}
+#sup.svm .rt.pk[data-rt=co] svg path:first-child{animation:spFly .45s var(--out)}
+#sup.svm .rt.pk[data-rt=ok] svg path,#sup.svm .rt.pk[data-rt=xs] svg path:last-child,#sup.svm .rt.pk[data-go=supvq] svg path{stroke-dasharray:30;animation:spDraw .45s var(--out)}
+#sup.svm .rt.pk[data-rt=no] svg{animation:spNo .4s ease-in-out}
+#sup.svm .rt.pk[data-rt=ar] svg rect{animation:spLid .45s var(--out)}
+#sup.svm .rt.pk[data-go=suprep] svg path:first-child{transform-origin:12px 20px;animation:spGrow .45s var(--out)}
+#sup.svm .rt.pk[data-go=supcsv] svg{animation:spDrop .42s var(--out)}
+@keyframes spTurn{from{transform:rotate(-360deg)}}
+@keyframes spFly{45%{transform:translateX(7px);opacity:0}46%{transform:translateX(-9px);opacity:0}}
+@keyframes spDraw{from{stroke-dashoffset:30}}
+@keyframes spNo{20%,60%{transform:translateX(-4px) rotate(-8deg)}40%,80%{transform:translateX(4px) rotate(8deg)}}
+@keyframes spLid{45%{transform:translateY(-4px) rotate(-10deg)}}
+@keyframes spGrow{from{transform:scaleY(.15)}}
+@keyframes spDrop{40%{transform:translateY(5px)}70%{transform:translateY(-2px)}}
+@media(prefers-reduced-motion:reduce){#sup.svm #suprail .rt,#sup.svm #suprail .rt::before,#sup.svm #suprail .rt::after{transition:none!important;animation:none!important}#sup.svm #suprail .rt.pk{transform:none}}
+</style>
+<script>
+/* حركة الضغط على أقسام لوحة المشرف: تظهر الضغطة أولاً ثم يفتح القسم، وتدخل الطلبات بالتتابع */
+(function(){
+var sup=document.getElementById('sup'),nav=document.getElementById('suprail'),L=document.getElementById('supl'),tb=document.getElementById('suptab');if(!sup||!nav||!L)return;
+var T=0,t0=0,cur=null,wait=false;
+function on(b){if(cur&&cur!==b)cur.classList.remove('pk');cur=b;if(!b.classList.contains('pk')){t0=performance.now();b.classList.add('pk')}}
+function off(){clearTimeout(T);if(cur&&!wait){cur.classList.remove('pk');cur=null}}
+function enter(d){if(saifCalm())return;var n=0;[].some.call(L.querySelectorAll('.rq,.sq,.emp,h3'),function(e){if(e.getAttribute('aria-hidden')||e.parentElement.closest('.rq,.sq'))return;if(n>6)return true;
+ e.animate([{opacity:0,transform:'translate(-34px,18px) scale(.94)'},{opacity:1,transform:'translate(3px,0) scale(1.004)',offset:.72},{opacity:1,transform:'none'}],{duration:440,delay:d+n++*55,easing:'cubic-bezier(.23,1,.32,1)',fill:'backwards'})})}
+nav.addEventListener('pointerdown',function(e){var b=e.target.closest('.rt');if(!b||wait||!sup.classList.contains('svm'))return;clearTimeout(T);T=setTimeout(function(){on(b)},45)});
+['pointercancel','pointerleave'].forEach(function(k){nav.addEventListener(k,off)});
+document.addEventListener('pointerup',function(){setTimeout(off,60)});
+nav.addEventListener('click',function(e){var b=e.target.closest('.rt');if(!b||b._go||!sup.classList.contains('svm')||saifCalm())return;
+ e.stopImmediatePropagation();e.preventDefault();if(wait)return;clearTimeout(T);on(b);wait=true;
+ setTimeout(function(){b._go=1;try{b.click()}finally{b._go=0}
+  if(b.dataset.rt)enter(innerWidth<1024?110:0);
+  setTimeout(function(){wait=false;off()},200)},Math.max(60,230-(performance.now()-t0)))},true);
+/* شريط الأقسام أعلى القائمة: نفس دخول الطلبات */
+tb&&tb.addEventListener('click',function(e){if(e.target.closest('[data-tab]')&&sup.classList.contains('svm'))enter(0)});
+})();
+</script>
 <script>
 /* ===== أصوات الأزرار: نغمات قصيرة مولّدة داخل المتصفح، بلا ملفات صوت ===== */
 (function(){
@@ -3426,7 +3482,7 @@ function play(k){if(!AC)return;try{ac=ac||new AC();if(ac.state==='running')tone(
 var NO='.ab.no,.lo,[data-out],[data-lo],#aclo',OK='.ab.ok,#dcok,#snok,#lgok,#ntcp,[type=submit],[data-pbc]',BACK='.x,.nx,.drx,[data-x],#lgno';
 function click(e){var t=e.target&&e.target.closest?e.target.closest('button,a[href],[role=button],summary,label,select,input[type=checkbox],input[type=radio],input[type=file],input[type=submit],.chip'):null;
  if(!t&&e.target&&e.target.nodeType===1&&e.target.ownerDocument.defaultView.getComputedStyle(e.target).cursor==='pointer')t=e.target;
- if(!t||t.disabled)return;var n=performance.now();if(n-last<60)return;last=n;
+ if(!t||t.disabled||t._go)return;var n=performance.now();if(n-last<60)return;last=n;
  play(t.matches(NO)?'no':t.matches(OK)?'ok':t.matches(BACK)?'back':'tap')}
 bind(document);
 /* النماذج تفتح داخل iframe، فيُربط الصوت بكل نموذج عند تحميله */
